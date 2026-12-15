@@ -1,178 +1,6 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>猎头渠道 ROI 分析看板</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230E5A4E'/%3E%3Cpath d='M10 44h8v-12h-8zM20 44h8v-20h-8zM30 44h8v-28h-8zM40 44h8v-16h-8z' fill='%23F3F5F3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
-<script src="https://fastly.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<style>
-:root{
-  --paper:#F4F6F3;
-  --panel:#FFFFFF;
-  --ink:#14201D;
-  --ink2:#3D4B47;
-  --ink3:#798581;
-  --rule:#DFE3DD;
-  --rule2:#BFC7C0;
-  --teal:#0E5A4E;
-  --teal-mid:#3E8375;
-  --teal-soft:#E2EBE7;
-  --amber:#A97618;
-  --amber-soft:#F5EEDF;
-  --plum:#6B5477;
-  --steel:#44637D;
-  --pos:#0E5A4E;
-  --neg:#A63A2E;
-  --cmp:#9AA7A2;
-  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-  --serif:"Noto Serif SC","Songti SC",serif;
-  --deep:var(--teal);
-  --line:var(--rule);
-  --line-2:var(--rule2);
-  --mid:var(--ink3);
-  --ink-2:var(--ink2);
-  --paper-2:#FAFBF9;
-  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-h1,h2,h3,h4{margin:0;font-family:var(--sans);line-height:1.35}
-p{margin:0}
-button{font-family:inherit}
-.wrap{max-width:1440px;margin:0 auto;padding:0 26px 60px}
-
-/* ---------- 顶栏 ---------- */
-.stick{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule2)}
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:22px 0 16px;flex-wrap:wrap}
-.top h1{font-family:var(--serif);font-weight:900;font-size:27px;letter-spacing:.01em}
-.top .sub{font-size:12.5px;color:var(--ink3);margin-top:5px}
-.top .sub b{color:var(--ink2);font-weight:500}
-.stampwrap{display:flex;align-items:center;gap:10px}
-.stamp{font-size:11px;letter-spacing:.1em;color:var(--amber);background:var(--amber-soft);border:1px solid #E3D4B3;padding:3px 9px;white-space:nowrap}
-.btn-export{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--rule2);padding:5px 12px;cursor:pointer;white-space:nowrap}
-.btn-export:hover{border-color:var(--teal);color:var(--teal)}
-
-/* ---------- 筛选 ---------- */
-.filters{padding:0 0 14px;display:grid;gap:9px}
-.frow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.flabel{font-size:11.5px;letter-spacing:.12em;color:var(--ink3);min-width:44px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.fixed-entity{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink);border:1px solid var(--rule2);background:#fff;padding:5px 13px}
-.fixed-entity::before{content:'';width:5px;height:5px;background:var(--teal);display:inline-block}
-.chip{font-size:12.5px;padding:4px 11px;border:1px solid var(--rule2);background:#fff;color:var(--ink2);cursor:pointer;transition:.15s;white-space:nowrap}
-.chip:hover{border-color:var(--teal);color:var(--teal)}
-.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
-.seg{display:flex;border:1px solid var(--rule2);background:#fff}
-.seg button{font-size:12.5px;padding:5px 13px;border:0;background:transparent;color:var(--ink2);cursor:pointer;border-right:1px solid var(--rule)}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--ink);color:#fff}
-.seg button:hover:not(.on){background:var(--teal-soft);color:var(--teal)}
-select{font-family:inherit;font-size:12.5px;color:var(--ink2);border:1px solid var(--rule2);background:#fff;padding:5px 6px;cursor:pointer}
-select:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
-.sep{color:var(--ink3);font-size:12px}
-.reset{font-size:12px;color:var(--teal);background:none;border:0;border-bottom:1px solid var(--teal);padding:0 0 1px;cursor:pointer;margin-left:auto}
-.hintline{font-size:11.5px;color:var(--ink3)}
-
-/* ---------- KPI ---------- */
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--rule);background:var(--panel);margin-top:18px}
-.kpiscope{font-size:11.5px;line-height:1.7;color:var(--ink3);border-bottom:1px solid var(--rule);padding:0 0 10px;margin:-2px 0 14px}
-.kpiscope b{color:var(--ink2)}
-.kpi{padding:16px 18px 14px;border-right:1px solid var(--rule);min-width:0;position:relative}
-.kpi:last-child{border-right:0}
-.kpi .k{font-size:11.5px;color:var(--ink3);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .v{font-size:27px;font-weight:700;line-height:1.25;margin-top:6px;letter-spacing:-.01em}
-.kpi .v u{font-size:13px;font-weight:400;color:var(--ink3);text-decoration:none;margin-left:3px}
-.kpi .d{font-size:11.5px;margin-top:5px;display:flex;align-items:center;gap:5px}
-.kpi .d b{font-weight:700}
-.kpi .d .lab{color:var(--ink3)}
-.spark{position:absolute;right:14px;top:14px;width:64px;height:22px;opacity:.85}
-.pos{color:var(--pos)}
-.neg{color:var(--neg)}
-
-/* ---------- 面板 ---------- */
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:14px}
-.panel{background:var(--panel);border:1px solid var(--rule);padding:16px 18px 12px;min-width:0}
-.panel.w6{grid-column:span 6}
-.panel.w5{grid-column:span 5}
-.panel.w4{grid-column:span 4}
-.panel.w3{grid-column:span 3}
-.panel.w7{grid-column:span 7}
-.panel.w12{grid-column:span 12}
-.ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:9px;margin-bottom:10px;flex-wrap:wrap}
-.ph h3{font-size:14.5px;font-weight:700;letter-spacing:.01em}
-.ph .ps{font-size:11.5px;color:var(--ink3);font-weight:400}
-.ph .tools{display:flex;gap:6px;align-items:center}
-.mini-btn{font-size:11.5px;padding:2px 8px;border:1px solid var(--rule2);background:#fff;color:var(--ink3);cursor:pointer}
-.mini-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
-.chart{width:100%;height:300px}
-.chart.sm{height:230px}
-.chart.xs{height:200px}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.row3 .cell{min-width:0}
-.row3 .ct{font-size:11.5px;color:var(--ink3);margin-bottom:2px}
-.legend-note{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.7}
-.legend-note i{display:inline-block;width:16px;height:2px;background:var(--teal);vertical-align:middle;margin-right:5px}
-.legend-note em{display:inline-block;width:16px;height:2px;background:var(--cmp);vertical-align:middle;margin:0 5px 0 12px}
-
-/* 供应商详情 */
-.detail{border:1px solid var(--rule);background:#FAFBF8;margin-top:12px;padding:12px 14px;display:none}
-.detail.show{display:block}
-.detail h4{font-size:13px;font-weight:700;margin-bottom:2px}
-.detail .meta{font-size:11.5px;color:var(--ink3);margin-bottom:10px}
-.detail .dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}
-.detail .dgrid div{font-size:11.5px;color:var(--ink3)}
-.detail .dgrid b{display:block;font-size:17px;color:var(--ink);font-weight:700;margin-top:2px}
-.detail .chart{height:160px}
-
-/* ---------- 表格 ---------- */
-.tblwrap{overflow-x:auto;margin-top:4px}
-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;min-width:960px}
-th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:2}
-th{background:#EDF1EC;font-weight:700;font-size:11.5px;letter-spacing:.03em;color:var(--ink2);cursor:pointer;user-select:none;border-bottom:1px solid var(--rule2)}
-th:hover{color:var(--teal)}
-th.sorted::after{content:" ↓";color:var(--teal)}
-th.sorted.asc::after{content:" ↑"}
-td.pos{color:var(--pos)}
-td.neg{color:var(--neg)}
-tr:hover td{background:#F7FAF7}
-tr:hover td:first-child{background:#F7FAF7}
-.tfoot{margin-top:10px;font-size:11.5px;color:var(--ink3);line-height:1.75}
-
-/* 口径说明 */
-.notes{margin-top:20px;border-top:2px solid var(--ink);padding-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.notes h4{font-size:12px;letter-spacing:.08em;color:var(--ink2);margin-bottom:7px}
-.notes p{font-size:11.5px;color:var(--ink3);line-height:1.8}
-.empty{padding:40px 0;text-align:center;color:var(--ink3);font-size:12.5px}
-
-/* ---------- 响应式 ---------- */
-@media (max-width:1180px){
-  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .kpi:nth-child(3){border-right:0}
-  .panel.w6,.panel.w5,.panel.w4,.panel.w3,.panel.w7{grid-column:span 6}
-  .notes{grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:860px){
-  .wrap{padding:0 14px 40px}
-  .stick{position:static}
-  .top h1{font-size:22px}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kpi{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-  .panel.w6,.panel.w5,.panel.w4,.panel.w3,.panel.w7,.panel.w12{grid-column:span 12}
-  .row3{grid-template-columns:minmax(0,1fr)}
-  .flabel{min-width:100%}
-  .detail .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chart{height:260px}
-}
-@media print{
-  .stick{position:static}
-  .filters,.btn-export,.reset{display:none}
-  body{background:#fff}
-}
-/* ---- 录入 / 数据源 ---- */
-.overlay{position:fixed;inset:0;background:rgba(18,40,34,.42);display:none;z-index:60;padding:24px;overflow:auto}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>猎头渠道 ROI 看板 · 海底捞（中国）</title>
+<style>.overlay{position:fixed;inset:0;background:rgba(18,40,34,.42);display:none;z-index:60;padding:24px;overflow:auto}
 .overlay.show{display:flex;align-items:flex-start;justify-content:center}
 .modal{background:var(--paper);width:min(880px,100%);max-width:100%;min-width:0;border:1px solid var(--line-2);box-shadow:0 18px 50px rgba(14,58,46,.18)}
 .mhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -210,166 +38,94 @@ tr:hover td:first-child{background:#F7FAF7}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.warn{background:#8A5A12}
 @media (max-width:720px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.cfgrow{grid-template-columns:1fr}.mlist table{font-size:11px}}
+#hh-ai-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(18,40,34,.48);padding:20px;overflow:auto}
+#hh-ai-overlay.show{display:flex;align-items:flex-start;justify-content:center}
+#hh-ai-modal{width:min(1120px,100%);background:var(--paper);border:1px solid var(--rule2);box-shadow:0 18px 50px rgba(14,58,46,.2);margin:18px auto;color:var(--ink)}
+#hh-ai-modal .ai-head{display:flex;justify-content:space-between;align-items:center;padding:17px 22px;border-bottom:1px solid var(--rule)}
+#hh-ai-modal .ai-head h2{font:700 18px var(--serif);margin:0}
+#hh-ai-modal .ai-body{padding:20px 22px}
+#hh-ai-modal .ai-drop{border:1px dashed var(--rule2);background:#fff;padding:25px;text-align:center;margin:12px 0}
+#hh-ai-modal input[type=file]{max-width:100%;margin:12px auto;display:block}
+#hh-ai-modal .ai-btn{border:1px solid var(--teal);background:var(--teal);color:#fff;padding:8px 15px;cursor:pointer;font:inherit}
+#hh-ai-modal .ai-btn.secondary{background:#fff;color:var(--teal)}
+#hh-ai-modal .ai-btn:disabled{opacity:.5;cursor:wait}
+#hh-ai-status{background:var(--teal-soft);padding:12px 14px;margin:14px 0;font-size:12px;white-space:pre-wrap}
+#hh-ai-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+#hh-ai-kpis>div{background:#fff;border:1px solid var(--rule);padding:12px}
+#hh-ai-kpis b{display:block;font-size:21px;color:var(--teal)}
+#hh-ai-kpis span{font-size:11px;color:var(--ink3)}
+#hh-ai-table-wrap{overflow:auto;max-height:440px;background:#fff;border:1px solid var(--rule)}
+#hh-ai-table{border-collapse:collapse;width:100%;min-width:1050px;font-size:12px}
+#hh-ai-table th,#hh-ai-table td{border-bottom:1px solid var(--rule);padding:8px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
+#hh-ai-table th{background:#EDF1EC;position:sticky;top:0;z-index:1}
+#hh-ai-table td small{color:var(--ink3)}
+#hh-ai-history{margin-top:18px;font-size:12px;color:var(--ink2)}
+#hh-ai-history table{min-width:0;width:100%;table-layout:auto}
+#hh-ai-history td,#hh-ai-history th{text-align:left;padding:7px;border-bottom:1px solid var(--rule)}
+@media(max-width:650px){#hh-ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#hh-ai-modal .ai-body{padding:14px}}
 
-</style>
-</head>
-<body>
-<div class="wrap">
+:root{--rule:var(--line);--rule2:var(--line-2)}
+.modal,#hh-ai-modal,.toast{border-radius:16px;overflow:hidden}
+.form input,.form select,.cfgrow input,.note-box,#hh-ai-modal .ai-drop,#hh-ai-status{border-radius:8px}
+#hh-ai-launch svg{color:var(--blue)}
+.overlay{background:#18244055}
+#hh-ai-modal .ai-drop{background:#f6f8ff;border-color:#aabcff}
 
-  <div class="stick">
-    <div class="top">
-      <div>
-        <h1>猎头渠道 ROI 分析看板</h1>
-        <p class="sub">口径：<b>费用 = 猎头服务费（20% / 22% 费率 × offer 固定税前年薪）</b>；<b>ROI = 空岗成本 / 猎头费用</b>；保期按 6 个月试用期统计。</p>
-      </div>
-      <div class="stampwrap">
-        <span class="stamp" id="dataStamp">示例数据 · 本地保存</span>
-        <button class="btn-export" id="btnEntry">录入数据</button>
-        <button class="btn-export" id="btnCloud">数据源 / Supabase</button>
-        <button class="btn-export" id="btnExport">导出 CSV</button>
-      </div>
-    </div>
-
-    <div class="filters">
-      <div class="frow">
-        <div class="flabel">主体</div>
-        <div class="fixed-entity">海底捞（中国）</div>
-        <div class="flabel" style="margin-left:14px">数据范围</div>
-        <div class="seg" id="dataScope">
-          <button data-v="demo" class="on">示例 + 录入</button>
-          <button data-v="real">仅录入 / 线上</button>
-        </div>
-        <span class="hintline" id="scopeHint">当前：示例历史数据 + 手动录入记录</span>
-      </div>
-
-      <div class="frow">
-        <div class="flabel">时间</div>
-        <div class="seg" id="granularity">
-          <button data-v="month" class="on">按月</button>
-          <button data-v="quarter">按季</button>
-          <button data-v="year">按年</button>
-        </div>
-        <select id="startSel"></select><span class="sep">至</span><select id="endSel"></select>
-        <div class="seg" id="cmpMode" style="margin-left:8px">
-          <button data-v="yoy" class="on">同比 YoY</button>
-          <button data-v="mom">环比 MoM</button>
-          <button data-v="custom">自定义</button>
-        </div>
-        <span id="cmpBox" style="display:none">
-          <select id="cmpStartSel"></select><span class="sep">至</span><select id="cmpEndSel"></select>
-        </span>
-        <span class="hintline" id="cmpHint"></span>
-      </div>
-
-      <div class="frow">
-        <div class="flabel">职级</div>
-        <div class="chips" id="levelChips"></div>
-        <div class="flabel" style="margin-left:10px">猎头等级</div>
-        <div class="chips" id="gradeChips"></div>
-        <button class="reset" id="btnReset">重置筛选</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- KPI -->
-  <div class="kpis" id="kpis"></div>
-  <div class="kpiscope">本看板只统计<b>猎头渠道</b>：费用、入职、单入职成本、到岗周期、保期留存、ROI 与供应商排名均由猎头服务费与猎头入职数据计算，已不含内推、官网直招、招聘平台的数据。</div>
-
-  <div class="grid">
-    <div class="panel w6">
-      <div class="ph"><h3>猎头费用走势</h3><span class="ps" id="phCost"></span></div>
-      <div class="chart" id="chartCost"></div>
-      <div class="legend-note"><i></i>本期费用<em></em>对比期费用<span style="margin-left:12px;color:#A08A55">· 点击折线可把区间切到该期</span></div>
-    </div>
-
-    <div class="panel w6">
-      <div class="ph"><h3>入职人数走势</h3><span class="ps" id="phHire"></span></div>
-      <div class="chart" id="chartHire"></div>
-      <div class="legend-note"><i></i>本期入职<em></em>对比期入职<span style="margin-left:12px;color:#A08A55">· 点击柱形可把区间切到该期</span></div>
-    </div>
-
-    <div class="panel w6">
-      <div class="ph"><h3>猎头等级效能</h3><span class="ps">S / A / B / C 级 · 单位成本 · 到岗周期 · 保期留存</span></div>
-      <div class="row3">
-        <div class="cell"><div class="ct">单位入职成本</div><div class="chart xs" id="cUnitCost"></div></div>
-        <div class="cell"><div class="ct">平均到岗周期</div><div class="chart xs" id="cDays"></div></div>
-        <div class="cell"><div class="ct">6 个月保期留存</div><div class="chart xs" id="cRet"></div></div>
-      </div>
-      <div class="legend-note"><i></i>本期<em></em>对比期</div>
-    </div>
-
-    <div class="panel w3">
-      <div class="ph"><h3>费用构成</h3><span class="ps">猎头费用 · 按职级</span></div>
-      <div class="chart" id="chartMix" style="height:206px"></div>
-      <div class="tfoot" id="mixNote"></div>
-    </div>
-
-    <div class="panel w3">
-      <div class="ph"><h3>保期留存走势</h3><span class="ps">猎头渠道</span></div>
-      <div class="chart" id="chartRetTrend"></div>
-    </div>
-
-    <div class="panel w6">
-      <div class="ph"><h3>猎头供应商排名</h3><span class="ps" id="phRank">入职 ≥2 人参与排名 · 点击可看明细</span>
-        <div class="tools">
-          <button class="mini-btn on" data-rank="cost">单位成本</button>
-          <button class="mini-btn" data-rank="roi">ROI 倍数</button>
-          <button class="mini-btn" data-rank="ret">留存率</button>
-        </div>
-      </div>
-      <div class="chart sm" id="chartRank"></div>
-      <div class="legend-note">颜色对应等级：<span style="color:#0E5A4E">S</span> / <span style="color:#3E8375">A</span> / <span style="color:#A97618">B</span> / <span style="color:#9AA7A2">C</span>　·　单位成本越低越靠上；切换右侧按钮可按 ROI 倍数或留存率排序</div>
-      <div class="detail" id="supDetail">
-        <h4 id="sdName">—</h4>
-        <div class="meta" id="sdMeta"></div>
-        <div class="dgrid" id="sdGrid"></div>
-        <div class="chart" id="sdTrend" style="height:130px"></div>
-      </div>
-    </div>
-
-    <div class="panel w6">
-      <div class="ph"><h3>费用 vs 留存（气泡）</h3><span class="ps" id="phBubble">气泡大小 = 入职人数</span></div>
-      <div class="chart sm" id="chartBubble"></div>
-      <div class="legend-note">横轴：猎头费用（万元）· 纵轴：6 个月保期留存率 · 颜色：猎头等级（S / A / B / C）</div>
-    </div>
-
-    <div class="panel w5">
-      <div class="ph"><h3>猎头转化漏斗</h3><span class="ps">左：本期　右：对比期</span></div>
-      <div class="chart" id="chartFunnel" style="height:330px"></div>
-      <div class="tfoot" id="funnelNote"></div>
-    </div>
-
-    <div class="panel w7">
-      <div class="ph"><h3>分维度明细</h3>
-        <div class="tools">
-          <button class="mini-btn" data-dim="supplier">按猎头</button>
-          <button class="mini-btn" data-dim="grade">按等级</button>
-          <button class="mini-btn" data-dim="level">按职级</button>
-          <button class="mini-btn" data-dim="month">按月份</button>
-        </div>
-      </div>
-      <div class="tblwrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
-      <div class="tfoot">仅统计猎头渠道。点击表头可排序，Δ 为费用变化率；对比期落在数据范围外时为空。</div>
-    </div>
-  </div>
-
-  <div class="notes">
-    <div>
-      <h4>指标口径</h4>
-      <p>单入职成本 = 费用 / 入职人数；到岗周期 = 空岗天数合计 / 入职人数；保期留存率 = 1 − 6 个月保期内流失 / 入职人数。以上各项均只取猎头渠道记录。</p>
-    </div>
-    <div>
-      <h4>空岗成本与 ROI</h4>
-      <p>空岗成本 = 空岗天数 × 日薪 × 1.35（含团队产出折损系数），日薪 = 年薪 / 365。ROI 倍数 = 空岗成本 / 猎头费用，≥1 表示填补该岗位减少的损失已覆盖猎头支出。</p>
-    </div>
-    <div>
-      <h4>对比规则</h4>
-      <p>同比 YoY 自动回退 12 个月（季 / 年粒度按对应档数回退）；环比 MoM 回退上一期；自定义可任选对比区间。对比期落在数据范围外时显示为空。</p>
-    </div>
-  </div>
-</div>
-
-<!-- ===== 录入弹层 ===== -->
+:root{--blue:#395df6;--deep:var(--blue);--teal:var(--blue);--teal-soft:#eef3ff;--paper:white;--paper-2:#f7f9fc;--line:#e9ecf3;--line-2:#dae0eb;--ink:#161f35;--mid:#728099;--ink3:var(--mid);--ink-2:#46536b;--pos:#008965;--neg:#e05259;--sans:Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft Yahei",sans-serif;--serif:var(--sans);--gap:20px}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;font:14px/1.5 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}button,select{cursor:pointer;background:white;border:1px solid var(--line-2);border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;height:37px;white-space:nowrap;font-size:13px;color:#35415a;transition:.16s}
+button:hover,select:hover{color:var(--blue);border-color:#acbeff;background:#f8faff}button:active{transform:translateY(1px)}
+svg{display:block}button svg,.ico{width:17px;height:17px}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.7px}h2{font-size:17px;letter-spacing:-.25px}small,.muted{color:var(--mid);font-size:12px}
+header{background:white;border-bottom:1px solid var(--line)}
+.limit{max-width:1540px;width:93%;margin:auto}.row,.between,nav,.stampwrap,.brand,.seg,.legend{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.head{height:73px}.brand{font-size:20px;font-weight:750;letter-spacing:-.6px}.org{border-left:1px solid var(--line-2);padding-left:19px;margin-left:9px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--ink-2)}
+nav{height:100%;gap:30px}nav button,.flat{background:none;border:0;padding:0;color:#64718a}nav button{height:100%;font-size:14px;position:relative;border-radius:0}nav button.on{color:var(--blue);font-weight:bold}nav button.on:after{content:'';position:absolute;bottom:0;height:3px;border-radius:3px;background:var(--blue);width:100%}
+.actions{gap:14px}.primary,#btnEntry{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 3px 6px #375aff20}.primary:hover,#btnEntry:hover{background:#284be0}
+.toolbar{margin:30px 0 23px;flex-wrap:wrap}.badge{background:#e8edfc;color:#5168aa;border-radius:6px;padding:4px 9px;font-size:12px;height:26px;border:none}
+.grid{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.94fr) minmax(355px,1fr);margin-bottom:var(--gap)}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+section,article{background:white;min-width:0;border-radius:16px;border:1px solid #e6eaf2;box-shadow:0 3px 7px #243a6804,0 1px 2px #243a6804;padding:22px 24px}
+article{position:relative;padding:20px 22px;overflow:hidden}article .row{font-weight:500;color:#52617a}i{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,white);color:var(--c)}
+i svg{width:19px;height:19px}.numval{font-size:clamp(28px,2.45vw,38px);font-weight:650;line-height:1.2;letter-spacing:-1px;margin:13px 0 10px}.numval small{font-weight:400;letter-spacing:0;margin-left:7px;font-size:13px}
+.spark{position:absolute;width:34%;bottom:18px;right:6%;height:46px}.pos{color:var(--pos)}.neg{color:var(--neg)}article b{font-size:13px;margin-left:7px}
+.seg{background:#f1f4f9;border-radius:8px;padding:3px;gap:2px}.seg button{height:26px;padding:0 12px;border:0;background:none;color:#67758c;border-radius:6px;font-size:12px}.seg button.on{background:white;color:var(--blue);box-shadow:0 1px 4px #142b5920;font-weight:bold}
+section select{height:32px;padding:0 8px;border-color:#e4e8f1;border-radius:7px;font-size:12px}
+.legend{gap:19px;margin:20px 0 4px;color:#62718b;font-size:12px}.legend span:before{content:'';display:inline-block;width:20px;border-top:3px solid var(--blue);margin-right:7px;vertical-align:middle}.legend span+span:before{border-top:2px dashed #aab6cd}
+.plot{height:254px;position:relative}.plot svg,.spark svg{width:100%;height:100%}.plot text,#scatter text{font-size:11.5px;fill:#7b89a1}.tip{background:#19243aed;color:white;border-radius:9px;font-size:12px;padding:10px 14px;position:absolute;pointer-events:none;z-index:3;line-height:1.85;box-shadow:0 6px 20px #111c3826}
+.ring{position:relative;width:186px;height:186px;margin:15px auto 12px}.ring>div{position:absolute;inset:0;display:grid;align-content:center;text-align:center;pointer-events:none}.ring strong{font-size:24px;letter-spacing:-.7px}.ring circle:hover{stroke-width:17}
+.key{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 10px;align-items:center;font-size:12px;color:#56647a}.dot{display:inline-block;width:9px;height:9px;background:var(--c);border-radius:50%}.key b{font-size:13px;color:var(--ink);text-align:right}.key span{text-align:right;width:49px}
+.scroll{overflow:auto;margin-top:16px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:13px}th,td{padding:12px 11px;border-bottom:1px solid #eef1f6}th{font-size:12px;color:#728099;background:#f7f9fc;font-weight:500}th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}tbody tr:hover{background:#f7f9ff}#tbl th{cursor:pointer}th.sorted{color:var(--blue)}th.sorted:after{content:' ↓'}th.asc:after{content:' ↑'}
+.rank{display:inline-block;border-radius:6px;width:23px;line-height:23px;text-align:center;background:#f1f4fa;color:#77849b;font-weight:bold;margin-right:12px}tr:first-child .rank{background:#fff0d4;color:#c87d08}tr:nth-child(3) .rank{background:#fceadf;color:#bd7541}.supplier{height:auto;color:var(--ink);font-weight:500}.grade{border-radius:5px;background:#eef2ff;color:var(--blue);padding:3px 7px;font-weight:bold}.barrow{display:grid;grid-template-columns:48px 1fr 52px;gap:12px;align-items:center;font-size:13px;margin:19px 0}.barrow b{text-align:right}.track{background:#f2f5fa;border-radius:5px;height:15px}.track div{height:100%;border-radius:5px;background:var(--blue)}
+.summary{padding:14px;background:#f5f8ff;border-radius:9px;color:#566888;font-size:13px}.summary b{color:var(--blue)}
+dialog{color:inherit;border:0;border-radius:18px;padding:25px;width:min(94vw,460px);box-shadow:0 15px 65px #17274928}dialog::backdrop{background:#15244255}dialog h3{margin:18px 0 8px;font-size:14px}dialog select{flex:1;min-width:0}dialog p{margin:15px 0;line-height:1.9;color:#55637a}dialog label{display:inline-flex;gap:4px;margin:6px 14px 6px 0;font-size:13px}.foot{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+[hidden]{display:none!important}.empty{text-align:center;padding:70px 0;color:var(--mid)}footer{padding-bottom:26px}.wide{grid-column:1/-1}
+@media(max-width:1150px){.org{display:none}.limit{width:95%}:root{--gap:14px}section,article{padding:17px}nav{gap:18px}.spark{width:28%}}
+@media(max-width:960px){.head{flex-wrap:wrap;height:auto;padding-top:14px}nav{order:3;width:100%;height:42px;gap:28px}.cards{grid-template-columns:repeat(2,1fr)}.grid:not(.cards){grid-template-columns:1fr}.ring{margin:14px auto}.key{max-width:460px;margin:auto;width:100%}.toolbar{margin:18px 0}.toolbar>.row{flex-wrap:wrap}.spark{width:35%}}
+@media(max-width:620px){:root{--gap:10px}.limit{width:94%}.brand{font-size:16px;gap:5px}.brand svg{width:25px}.actions{gap:8px}.actions button{font-size:12px;gap:4px;padding:0 7px;height:33px}#btnCloud span,nav svg{display:none}nav{justify-content:space-around;gap:10px}h1{font-size:21px}h2{font-size:15px}.toolbar>.row{gap:6px}.toolbar button{padding:0 8px;gap:5px;font-size:12px}.toolbar select{padding:0 4px;font-size:12px}.toolbar #export span{display:none}article{padding:13px;border-radius:13px}article .row{font-size:12px;gap:6px}i{width:25px;height:25px}.numval{font-size:23px;margin:9px 0 6px}.numval small{font-size:11px;margin-left:4px}.spark{height:32px;bottom:12px;width:29%}article b{font-size:11px;margin-left:4px}section{padding:15px}.seg button{padding:0 8px}.plot{height:215px}.legend{gap:10px;font-size:11px}.legend span:before{width:12px}.overlay{padding:8px}.form{grid-template-columns:1fr 1fr!important}.mlist{overflow:auto}.mlist table{min-width:540px}.mact,.wrapline{flex-wrap:wrap}.chartHead{flex-wrap:wrap}.chartHead .row{gap:6px}.chartHead select{padding:0 3px}.scroll{margin-top:12px}}
+@media(max-width:370px){.spark{display:none}.head{gap:4px}.actions{margin-left:auto}.brand{font-size:14px}.actions button{padding:0 5px}.toolbar>.row{gap:4px}.toolbar button{padding:0 5px}}
+@media(max-width:620px){#hh-ai-overlay{padding:6px}#hh-ai-modal .ai-head{padding:12px}#hh-ai-history{overflow:auto}.form input,.form select{min-height:36px}}
+</style></head><body>
+<header><div class="limit head between">
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36"><path fill="#385cf6" d="M1 28 11 6h8L9 28zM12 28 22 6h8L20 28z"/><path fill="#82a1ff" d="m23 28 6-13 6 13z"/></svg>猎头分析<span class="org">海底捞（中国）</span></div>
+<nav><button class="on" data-icon="grid">分析总览</button><button data-icon="building">供应商分析</button><button data-icon="table">数据明细</button></nav>
+<div class="row actions"><button class="flat" title="数据源设置" id="btnCloud" data-icon="db"><span>数据源</span></button><div class="stampwrap"></div><button id="btnEntry" data-icon="plus">录入数据</button></div>
+</div></header>
+<main class="limit">
+<div class="between toolbar"><div class="row"><h1></h1><button class="badge" id="scope"></button></div>
+<div class="row"><button id="range" onclick="filters(true)"></button><select id="cmp" aria-label="对比方式"><option value="yoy">同比</option><option value="mom">环比</option><option value="custom">自定义</option></select><button id="filter" onclick="filters()" data-icon="filter">筛选</button><button id="export" data-icon="download" title="导出 CSV"><span>导出</span></button></div></div>
+<div id="overview">
+<div class="grid cards" id="kpis"></div>
+<div class="grid">
+<section><div class="between chartHead"><h2>核心指标趋势</h2><div class="row"><select id="metric" aria-label="趋势指标"></select><div class="seg" id="gran"><button class="on">月</button><button>季</button><button>年</button></div></div></div>
+<div class="legend" id="legend"></div><div id="plot" class="plot"></div></section>
+<section><div class="between"><h2>费用构成</h2><select id="mix" aria-label="构成维度"><option>按职级</option><option>按猎头等级</option></select></div><div id="ringBox"></div></section>
+</div></div>
+<div id="partners" class="grid" hidden><section class="wide"><h2>猎头等级效能</h2><div id="grades" class="scroll"></div></section><section class="wide"><div class="between wrapline"><h2>费用与保期留存率</h2><small>气泡大小表示入职人数 · 点击查看供应商</small></div><div id="scatter"></div></section></div>
+<div id="lower" class="grid">
+<section id="ranking"><div class="between wrapline"><h2>供应商排名</h2><div class="row"><select id="rankBy" aria-label="排名依据"><option value="roi">按 ROI</option><option value="unit">按单人成本</option><option value="hires">按入职人数</option><option value="ret">按保期留存率</option></select><button class="flat" onclick="go(1)" id="more">查看全部 ›</button></div></div><div id="ranks" class="scroll"></div><small>入职满 2 人参与排名，点击名称查看详情</small></section>
+<section id="funnel"><div class="between"><h2>招聘转化漏斗</h2><select id="stage" aria-label="漏斗周期"><option>本期</option><option>对比期</option></select></div><div id="flow"></div></section></div>
+<section id="details" hidden><div class="between wrapline"><h2>分维度明细</h2><div class="seg" id="dims"><button class="on">供应商</button><button>职级</button><button>猎头等级</button><button>月份</button></div></div><div class="scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></section>
+<footer class="between"><small id="dataStamp"></small><button class="flat" onclick="help()" data-icon="info">指标口径</button></footer>
+</main>
+<dialog id="box"></dialog>
 <div class="overlay" id="ovEntry" aria-hidden="true">
   <div class="modal" role="dialog" aria-label="数据录入">
     <div class="mhead"><h3>数据录入</h3><button class="mx" data-close="ovEntry" aria-label="关闭">×</button></div>
@@ -436,7 +192,7 @@ tr:hover td:first-child{background:#F7FAF7}
       </div>
       <div class="msgtip" id="cloudMsg" style="margin-top:10px">未连接时数据保存在本机浏览器（localStorage），连接后改为线上实时读写。</div>
       <div class="note-box">
-        <b>部署到 GitHub Pages</b><br>
+        <b style="color:var(--neg)">建表示例允许匿名读写和删除。请仅用测试数据，接入真实招聘数据前需配置身份验证和访问策略。</b><br><br><b>部署到 GitHub Pages</b><br>
         1. 把 <code>猎头渠道ROI看板.html</code> 放到仓库根目录，可命名为 <code>index.html</code>；<br>
         2. 仓库 Settings → Pages → Source 选 <code>main</code> 分支根目录，几分钟后得到 <code>https://用户名.github.io/仓库名/</code>；<br>
         3. 打开页面点「数据源 / Supabase」，填入 URL 与 anon key 并连接，配置会保存在该浏览器。<br><br>
@@ -588,16 +344,16 @@ function nextSupId(){
   return m+1;
 }
 function recFromUser(u){
-  const mi=MIDX(u.month);
+  extendMonths(u.month);const mi=MIDX(u.month);
   const li=LEVELS.findIndex(l=>l.id===u.level);
   let sup=-1;
   if(u.channel==='hunter'&&u.supplier!=null)sup=SUPPLIERS.findIndex(s=>String(s.id)===String(u.supplier));
-  return {c:0,mi:mi>=0?mi:MONTHS.length-1,ch:u.channel,li:li<0?0:li,sup:sup,
+  return {c:0,mi:mi,ch:u.channel,li:li<0?0:li,sup:sup,
     salary:+u.salary||LEVELS[li<0?0:li].salary,cost:+u.fee||0,
     refer:1,valid:1,interview:1,offer:1,hires:1,loss:u.lost?1:0,days:+u.days||0,manual:true};
 }
 function rebuildRecs(){
-  const demo=S.demo?RECORDS:[];
+  const demo=S.demo?RECORDS.filter(r=>r.ch==='hunter'):[];
   RECS=demo.concat(USER_RECS.map(recFromUser));
 }
 
@@ -620,7 +376,7 @@ function dbConnect(url,key){
       try{
         const c=window.supabase.createClient(url,key);
         const probe=await c.from(CLOUD.tsup).select('id').limit(1);
-        if(probe.error)throw new Error(probe.error.message+'（请确认已执行建表 SQL，且 RLS 允许 anon 读取）');
+        if(done)return;if(probe.error)throw new Error(probe.error.message+'（请确认已执行建表 SQL，且 RLS 允许 anon 读取）');
         CLOUD.client=c; CLOUD.url=url; CLOUD.key=key; CLOUD.connected=true;
         finish(resolve,true);
       }catch(e){finish(reject,e);}
@@ -808,398 +564,6 @@ function deltaText(d){
   return (d>0?'+':'')+s;
 }
 
-/* ============ 7. 图表公共配置 ============ */
-const CHARTS={};
-const AXL={axisLine:{lineStyle:{color:'#C9D1CA'}},axisTick:{show:false},axisLabel:{color:'#798581',fontSize:11},splitLine:{show:false},axisPointer:{lineStyle:{color:'#C9D1CA'}}};
-const AXV=Object.assign({},AXL,{splitLine:{show:true,lineStyle:{color:'#EDF0EB'}}});
-function tipAxis(fmt){
-  return {trigger:'axis',confine:true,backgroundColor:'#fff',borderColor:'#BFC7C0',borderWidth:1,padding:[7,10],
-    textStyle:{color:'#14201D',fontSize:12},extraCssText:'box-shadow:none',axisPointer:{type:'shadow',shadowStyle:{color:'rgba(14,90,78,0.05)'}},formatter:fmt};
-}
-function tipItem(fmt){
-  return {trigger:'item',confine:true,backgroundColor:'#fff',borderColor:'#BFC7C0',borderWidth:1,padding:[7,10],
-    textStyle:{color:'#14201D',fontSize:12},extraCssText:'box-shadow:none',formatter:fmt};
-}
-function initCharts(){
-  if(!window.echarts){document.querySelectorAll('.chart').forEach(el=>{el.innerHTML='<div class="empty">图表库未能加载，请联网后刷新</div>';});return;}
-  ['chartCost','chartHire','cUnitCost','cDays','cRet','chartMix','chartRetTrend','chartRank','chartBubble','chartFunnel','sdTrend'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el&&!CHARTS[id])CHARTS[id]=echarts.init(el);
-  });
-}
-window.addEventListener('resize',()=>{Object.values(CHARTS).forEach(c=>c.resize());});
-
-/* ============ 8. 筛选控件 ============ */
-function buildControls(){
-  const lc=document.getElementById('levelChips');
-  lc.innerHTML=LEVELS.map((l,i)=>`<button class="chip on" data-l="${i}">${l.name}</button>`).join('');
-  const gc=document.getElementById('gradeChips');
-  gc.innerHTML=GRADES.map(g=>`<button class="chip on" data-g="${g}">${g} 级</button>`).join('');
-
-  const mk=(sel,val)=>{
-    sel.innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${m.key}</option>`).join('');
-    sel.value=val;
-  };
-  mk(document.getElementById('startSel'),S.start);
-  mk(document.getElementById('endSel'),S.end);
-  mk(document.getElementById('cmpStartSel'),S.cmpStart);
-  mk(document.getElementById('cmpEndSel'),S.cmpEnd);
-
-  document.getElementById('dataScope').addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.v==='demo'&&CLOUD.connected){toast('已连接数据库，示例数据已隐藏','warn');return;}
-    [...e.currentTarget.children].forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');
-    S.demo=b.dataset.v==='demo';
-    rebuildRecs();render();updateScopeHint();
-  });
-  lc.addEventListener('click',e=>{
-    const b=e.target.closest('.chip');if(!b)return;
-    const id=+b.dataset.l;
-    if(S.levels.has(id))S.levels.delete(id);else S.levels.add(id);
-    if(!S.levels.size)S.levels.add(id);
-    syncChipState();render();
-  });
-  gc.addEventListener('click',e=>{
-    const b=e.target.closest('.chip');if(!b)return;
-    const g=b.dataset.g;
-    if(S.grades.has(g))S.grades.delete(g);else S.grades.add(g);
-    if(!S.grades.size)S.grades.add(g);
-    syncChipState();render();
-  });
-
-  document.getElementById('granularity').addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b)return;
-    [...e.currentTarget.children].forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');S.gran=b.dataset.v;render();
-  });
-  document.getElementById('cmpMode').addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b)return;
-    [...e.currentTarget.children].forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');S.cmp=b.dataset.v;
-    document.getElementById('cmpBox').style.display=b.dataset.v==='custom'?'inline':'none';
-    render();
-  });
-  document.getElementById('startSel').addEventListener('change',e=>{
-    S.start=+e.target.value;if(S.end<S.start){S.end=S.start;document.getElementById('endSel').value=S.end;}
-    render();
-  });
-  document.getElementById('endSel').addEventListener('change',e=>{S.end=+e.target.value;if(S.end<S.start){S.start=S.end;document.getElementById('startSel').value=S.start;}render();});
-  document.getElementById('cmpStartSel').addEventListener('change',e=>{S.cmpStart=+e.target.value;render();});
-  document.getElementById('cmpEndSel').addEventListener('change',e=>{S.cmpEnd=+e.target.value;render();});
-  document.getElementById('btnReset').addEventListener('click',()=>{
-    S.companies=new Set(COMPANIES.map(c=>c.id));
-    S.levels=new Set(LEVELS.map((_,i)=>i));
-    S.grades=new Set(GRADES.slice());
-    S.gran='month';S.cmp='yoy';S.start=MIDX('2025-11');S.end=MIDX('2026-10');
-    document.querySelectorAll('#granularity button').forEach(b=>b.classList.toggle('on',b.dataset.v==='month'));
-    document.querySelectorAll('#cmpMode button').forEach(b=>b.classList.toggle('on',b.dataset.v==='yoy'));
-    document.getElementById('cmpBox').style.display='none';
-    document.getElementById('startSel').value=S.start;
-    document.getElementById('endSel').value=S.end;
-    S.activeSupplier=null;document.getElementById('supDetail').classList.remove('show');
-    syncChipState();render();
-  });
-  document.getElementById('btnExport').addEventListener('click',exportCSV);
-  document.querySelectorAll('.mini-btn[data-dim]').forEach(b=>{
-    b.addEventListener('click',()=>{
-      document.querySelectorAll('.mini-btn[data-dim]').forEach(x=>x.classList.remove('on'));
-      b.classList.add('on');S.dim=b.dataset.dim;render();
-    });
-  });
-  document.querySelectorAll('.mini-btn[data-rank]').forEach(b=>{
-    b.addEventListener('click',()=>{
-      document.querySelectorAll('.mini-btn[data-rank]').forEach(x=>x.classList.remove('on'));
-      b.classList.add('on');S.rankMetric=b.dataset.rank;render();
-    });
-  });
-}
-function updateScopeHint(){
-  const h=document.getElementById('scopeHint');if(!h)return;
-  h.textContent=CLOUD.connected?'当前：Supabase 线上数据（实时同步）':(S.demo?'当前：示例历史数据 + 手动录入记录':'当前：仅手动录入记录');
-  document.querySelectorAll('#dataScope button').forEach(b=>{
-    b.classList.toggle('on',b.dataset.v===(S.demo?'demo':'real'));
-    if(b.dataset.v==='demo')b.style.opacity=CLOUD.connected?'.45':'1';
-  });
-}
-function syncChipState(){
-  document.querySelectorAll('#levelChips .chip').forEach(b=>b.classList.toggle('on',S.levels.has(+b.dataset.l)));
-  document.querySelectorAll('#gradeChips .chip').forEach(b=>b.classList.toggle('on',S.grades.has(b.dataset.g)));
-}
-
-/* ============ 9. KPI ============ */
-function sparkSVG(vals,color){
-  const vs=vals.filter(v=>v!=null);
-  if(vs.length<2)return '';
-  const w=64,h=22,min=Math.min.apply(null,vs),max=Math.max.apply(null,vs),span=(max-min)||1;
-  const pts=vs.map((v,i)=>((i/(vs.length-1))*w).toFixed(1)+','+(h-2-((v-min)/span)*(h-4)).toFixed(1)).join(' ');
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-}
-function kpiCard(label,value,unit,d,spark,goodUp){
-  const up=d!=null&&d>0;
-  const cls=d==null?'':((up===goodUp)?'pos':'neg');
-  const arrow=d==null?'':(up?'▲ ':'▼ ');
-  return `<div class="kpi">${spark||''}
-    <div class="k">${label}</div>
-    <div class="v">${value}${unit?`<u>${unit}</u>`:''}</div>
-    <div class="d"><b class="${cls}">${arrow}${deltaText(d)}</b><span class="lab">较对比期</span></div>
-  </div>`;
-}
-function drawKPI(cur,prev,curAll,prevAll,series){
-  const el=document.getElementById('kpis');
-  const d=(a,b)=>prev&&b?delta(a,b):null;
-  el.innerHTML=[
-    kpiCard('猎头费用',W(cur.cost),'万元',d(cur.cost,prev&&prev.cost),sparkSVG(series.cost,'#0E5A4E'),false),
-    kpiCard('猎头入职',NUM(cur.hires),'人',d(cur.hires,prev&&prev.hires),sparkSVG(series.hires,'#0E5A4E'),true),
-    kpiCard('猎头单入职成本',W(cur.unit),'万元/人',d(cur.unit,prev&&prev.unit),null,false),
-    kpiCard('猎头保期留存率',P(cur.ret),'',d(cur.ret,prev&&prev.ret),sparkSVG(series.ret.map(v=>v==null?null:v*100),'#0E5A4E'),true),
-    kpiCard('平均到岗周期',cur.cyc==null?'—':Math.round(cur.cyc),'天',d(cur.cyc,prev&&prev.cyc),null,false),
-    kpiCard('猎头 ROI 倍数',cur.roi==null?'—':cur.roi.toFixed(2),'×',d(cur.roi,prev&&prev.roi),null,true)
-  ].join('');
-}
-
-/* ============ 10. 趋势图 ============ */
-let lastBuckets=null;
-function drawTrend(labels,curVals,prevVals,type,chartId,unitFmt,pred){
-  const c=CHARTS[chartId];if(!c)return;
-  const cur=pred?curVals.map(pred):curVals;
-  const prev=prevVals?(pred?prevVals.map(v=>v==null?null:pred(v)):prevVals):null;
-  const series=[];
-  if(type==='line'){
-    series.push({name:'本期',type:'line',data:cur,symbol:'circle',symbolSize:5,lineStyle:{width:2,color:'#0E5A4E'},itemStyle:{color:'#0E5A4E'},areaStyle:{color:'rgba(14,90,78,0.06)'},z:3});
-    if(prev)series.push({name:'对比期',type:'line',data:prev,symbol:'none',lineStyle:{width:1.5,color:CMP_COLOR,type:'dashed'},itemStyle:{color:CMP_COLOR},z:2});
-  }else{
-    series.push({name:'本期',type:'bar',data:cur,barWidth:'42%',itemStyle:{color:'#0E5A4E'},z:3});
-    if(prev)series.push({name:'对比期',type:'bar',data:prev,barWidth:'42%',itemStyle:{color:'#CBD5CF'},z:2});
-  }
-  c.setOption({
-    grid:{left:6,right:28,top:26,bottom:6,containLabel:true},
-    tooltip:tipAxis(ps=>{
-      let s=ps[0].axisValue+'<br/>';
-      ps.forEach(p=>{s+=`${p.marker}${p.seriesName}：<b>${unitFmt(p.value)}</b><br/>`;});
-      return s;
-    }),
-    xAxis:Object.assign({},AXL,{type:'category',data:labels,boundaryGap:type==='bar',axisLabel:Object.assign({},AXL.axisLabel,{hideOverlap:true})}),
-    yAxis:Object.assign({},AXV,{type:'value',axisLabel:Object.assign({},AXL.axisLabel,{formatter:v=>unitFmt(v)})}),
-    series:series
-  },true);
-  if(!c.__bound){
-    c.on('click',p=>{
-      if(!lastBuckets)return;
-      const b=lastBuckets[p.dataIndex];
-      if(!b)return;
-      S.start=b.from;S.end=b.to;
-      document.getElementById('startSel').value=S.start;
-      document.getElementById('endSel').value=S.end;
-      render();
-    });
-    c.__bound=true;
-  }
-}
-
-/* ============ 11. 渠道效能三联图 ============ */
-function drawGrade(gCur,gPrev){
-  const cats=GRADES.map(g=>g+' 级');
-  const cfg=[
-    {id:'cUnitCost',get:a=>a&&a.hires?a.cost/a.hires:null,fmt:v=>v==null?'—':W(v)+' 万'},
-    {id:'cDays',get:a=>a&&a.hires?a.days/a.hires:null,fmt:v=>v==null?'—':Math.round(v)+' 天'},
-    {id:'cRet',get:a=>a&&a.hires?1-a.loss/a.hires:null,fmt:v=>v==null?'—':P(v)}
-  ];
-  cfg.forEach(cc=>{
-    const c=CHARTS[cc.id];if(!c)return;
-    const cur=GRADES.map(g=>{const a=gCur[g];return a?round1(cc.get(a),cc.id):null;});
-    const prev=gPrev?GRADES.map(g=>{const a=gPrev[g];return a?round1(cc.get(a),cc.id):null;}):null;
-    c.setOption({
-      grid:{left:4,right:8,top:18,bottom:4,containLabel:true},
-      tooltip:tipAxis(ps=>{
-        let str=ps[0].axisValue+'<br/>';
-        ps.forEach(p=>{str+=`${p.marker}${p.seriesName}：<b>${cc.fmt(p.value)}</b><br/>`;});
-        return str;
-      }),
-      xAxis:Object.assign({},AXL,{type:'category',data:cats,axisLabel:{color:'#798581',fontSize:10.5,interval:0}}),
-      yAxis:Object.assign({},AXV,{type:'value',splitLine:{show:true,lineStyle:{color:'#EDF0EB'}},axisLabel:{show:false}}),
-      series:[
-        {name:'本期',type:'bar',data:cur,barWidth:'46%',itemStyle:{color:'#0E5A4E'}},
-        {name:'对比期',type:'bar',data:prev||[],barWidth:'46%',itemStyle:{color:'#CBD5CF'}}
-      ]
-    },true);
-  });
-}
-function round1(v,id){ return id==='cRet'&&v!=null?(Math.round(v*1000)/1000):v; }
-
-/* ============ 12. 费用构成（按职级） ============ */
-function drawMix(hunter){
-  const c=CHARTS.chartMix;if(!c)return;
-  const colors=['#0E5A4E','#3E8375','#A97618','#6B5477'];
-  const data=LEVELS.map((l,i)=>({name:l.name,value:roundNum(hunter.byLv[i]?hunter.byLv[i].cost:0),itemStyle:{color:colors[i]}})).filter(d=>d.value>0);
-  c.setOption({
-    tooltip:tipItem(p=>`${p.marker}${p.name}<br/>费用：<b>${W(p.value)} 万元</b>（${p.percent}%）`),
-    legend:{bottom:0,left:'center',itemWidth:9,itemHeight:9,textStyle:{color:'#798581',fontSize:10.5},itemGap:10},
-    series:[{
-      type:'pie',radius:['40%','64%'],center:['50%','42%'],avoidLabelOverlap:true,
-      itemStyle:{borderColor:'#fff',borderWidth:1},
-      label:{show:true,position:'inside',formatter:p=>p.percent>=9?p.percent.toFixed(0)+'%':'',color:'#fff',fontSize:10.5},
-      labelLine:{show:false},
-      data:data
-    }]
-  },true);
-  const tot=data.reduce((a,d)=>a+d.value,0);
-  document.getElementById('mixNote').innerHTML=
-    data.map(d=>`${d.name} ${W(d.value)} 万（${tot?P(d.value/tot):'—'}）`).join('　·　')
-    +`<br>猎头费用合计 ${W(hunter.cost)} 万元`;
-}
-/* ============ 13. 留存走势 ============ */
-function drawRetTrend(labels,vals,prevVals){
-  const c=CHARTS.chartRetTrend;if(!c)return;
-  c.setOption({
-    grid:{left:4,right:10,top:22,bottom:4,containLabel:true},
-    tooltip:tipAxis(ps=>{
-      let s=ps[0].axisValue+'<br/>';
-      ps.forEach(p=>{s+=`${p.marker}${p.seriesName}：<b>${P(p.value)}</b><br/>`;});
-      return s;
-    }),
-    xAxis:Object.assign({},AXL,{type:'category',data:labels,boundaryGap:false,axisLabel:Object.assign({},AXL.axisLabel,{hideOverlap:true,fontSize:10})}),
-    yAxis:Object.assign({},AXV,{type:'value',min:0,max:1,axisLabel:{color:'#798581',fontSize:10,formatter:v=>Math.round(v*100)+'%'},splitLine:{show:true,lineStyle:{color:'#EDF0EB'}}}),
-    series:[
-      {name:'本期',type:'line',data:vals,symbol:'circle',symbolSize:4,lineStyle:{width:2,color:'#0E5A4E'},itemStyle:{color:'#0E5A4E'}},
-      prevVals?{name:'对比期',type:'line',data:prevVals,symbol:'none',lineStyle:{width:1.4,color:CMP_COLOR,type:'dashed'},itemStyle:{color:CMP_COLOR}}:null
-    ].filter(Boolean)
-  },true);
-}
-/* ============ 14. 供应商排名 ============ */
-function drawRank(bySup){
-  const c=CHARTS.chartRank;if(!c)return;
-  const rows=SUPPLIERS.map(s=>{
-    const a=bySup[s.id];
-    if(!a||a.hires<2)return null;
-    const d=derive(Object.assign({},a));
-    return {s,a,d};
-  }).filter(Boolean);
-  const metric=S.rankMetric;
-  const val=o=>metric==='cost'?o.d.unit:(metric==='roi'?o.d.roi:o.d.ret);
-  rows.sort((x,y)=>{
-    const vx=val(x)||0,vy=val(y)||0;
-    return metric==='cost'?vx-vy:vy-vx;
-  });
-  const top=rows.slice(0,9).reverse();
-  const fmt=v=>metric==='cost'?W(v)+' 万':(metric==='roi'?v.toFixed(2)+' ×':P(v));
-  c.setOption({
-    grid:{left:6,right:60,top:6,bottom:6,containLabel:true},
-    tooltip:tipItem(p=>{
-      const o=top[p.dataIndex];
-      return `<b>${o.s.name}</b>　${o.s.grade} 级<br/>单位成本：${W(o.d.unit)} 万/人<br/>入职：${NUM(o.d.hires)} 人 · 留存：${P(o.d.ret)}<br/>费用：${W(o.d.cost)} 万 · ROI：${o.d.roi.toFixed(2)} ×`;
-    }),
-    xAxis:Object.assign({},AXV,{type:'value',axisLabel:{color:'#798581',fontSize:10,formatter:v=>metric==='cost'?v+'万':(metric==='roi'?v+'×':Math.round(v*100)+'%')},splitLine:{show:true,lineStyle:{color:'#EDF0EB'}}}),
-    yAxis:Object.assign({},AXL,{type:'category',data:top.map(o=>o.s.name),axisLabel:{color:'#3D4B47',fontSize:11}}),
-    series:[{
-      type:'bar',data:top.map(o=>({value:roundNum(val(o)),itemStyle:{color:GRADE_COLOR[o.s.grade]}})),
-      barWidth:'58%',
-      label:{show:true,position:'right',color:'#3D4B47',fontSize:10.5,formatter:p=>fmt(p.value)},
-      emphasis:{itemStyle:{opacity:.85}}
-    }]
-  },true);
-  if(!c.__bound){
-    c.on('click',p=>{const o=top[p.dataIndex];if(!o)return;S.activeSupplier=o.s.id;drawSupplierDetail();});
-    c.__bound=true;
-  }
-}
-function roundNum(v){return v==null?0:Math.round(v*100)/100;}
-
-/* ============ 15. 供应商明细 ============ */
-function drawSupplierDetail(){
-  const box=document.getElementById('supDetail');
-  if(S.activeSupplier==null){box.classList.remove('show');return;}
-  const s=SUPPLIERS[S.activeSupplier];
-  const a=derive(agg(S.start,S.end,r=>r.sup===s.id));
-  const cr=cmpRange();
-  const prev=validRange(cr[0],cr[1])?derive(agg(cr[0],cr[1],r=>r.sup===s.id)):null;
-  box.classList.add('show');
-  if(CHARTS.sdTrend)CHARTS.sdTrend.resize();
-  document.getElementById('sdName').textContent=s.name+'　'+s.grade+' 级';
-  document.getElementById('sdMeta').textContent=`${MONTHS[S.start].key} 至 ${MONTHS[S.end].key}　·　入职 ${NUM(a.hires)} 人　·　费用 ${W(a.cost)} 万元`;
-  document.getElementById('sdGrid').innerHTML=[
-    ['单位成本',W(a.unit)+' 万',prev?deltaText(delta(a.unit,prev.unit)):''],
-    ['到岗周期',a.cyc==null?'—':Math.round(a.cyc)+' 天',prev?deltaText(delta(a.cyc,prev.cyc)):''],
-    ['保期留存',P(a.ret),prev?deltaText(delta(a.ret,prev.ret)):''],
-    ['ROI 倍数',a.roi==null?'—':a.roi.toFixed(2)+' ×',prev?deltaText(delta(a.roi,prev.roi)):'']
-  ].map(([k,v,d])=>`<div>${k}<b>${v}</b>${d?`<span style="font-size:11px;color:#798581">${d}</span>`:''}</div>`).join('');
-  const c=CHARTS.sdTrend;if(!c)return;
-  c.resize();
-  const bs=buckets(S.start,S.end);
-  const sp=bs.map(b=>agg(b.from,b.to,r=>r.sup===s.id));
-  c.setOption({
-    grid:{left:4,right:8,top:16,bottom:2,containLabel:true},
-    tooltip:tipAxis(ps=>{
-      let str=ps[0].axisValue+'<br/>';
-      ps.forEach(p=>{str+=`${p.marker}${p.seriesName}：<b>${p.seriesName==='费用'?W(p.value)+' 万元':NUM(p.value)+' 人'}</b><br/>`;});
-      return str;
-    }),
-    xAxis:Object.assign({},AXL,{type:'category',data:bs.map(b=>b.label),axisLabel:{color:'#798581',fontSize:9.5,hideOverlap:true}}),
-    yAxis:[Object.assign({},AXV,{type:'value',show:false}),Object.assign({},AXV,{type:'value',show:false})],
-    series:[
-      {name:'费用',type:'bar',data:sp.map(x=>roundNum(x.cost)),barWidth:'52%',itemStyle:{color:'#CBD5CF'}},
-      {name:'入职',type:'line',yAxisIndex:1,data:sp.map(x=>x.hires),symbol:'circle',symbolSize:4,lineStyle:{width:2,color:'#0E5A4E'},itemStyle:{color:'#0E5A4E'}}
-    ]
-  },true);
-}
-
-/* ============ 16. 气泡图 ============ */
-function drawBubble(bySup){
-  const c=CHARTS.chartBubble;if(!c)return;
-  const pts=SUPPLIERS.map(s=>{
-    const a=bySup[s.id];
-    if(!a||!a.hires)return null;
-    const d=derive(Object.assign({},a));
-    return {name:s.name,value:[roundNum(d.cost),d.ret==null?0:Math.round(d.ret*1000)/1000,d.hires,s.grade],itemStyle:{color:GRADE_COLOR[s.grade],opacity:.82}};
-  }).filter(Boolean);
-  c.setOption({
-    grid:{left:6,right:20,top:18,bottom:6,containLabel:true},
-    tooltip:tipItem(p=>{
-      const v=p.data.value;
-      return `<b>${p.data.name}</b>　${v[3]} 级<br/>费用：${W(v[0])} 万元<br/>留存率：${P(v[1])}<br/>入职：${NUM(v[2])} 人`;
-    }),
-    xAxis:Object.assign({},AXV,{type:'value',axisLabel:{color:'#798581',fontSize:10,formatter:v=>v>=1000?(v/1000).toFixed(1)+'k':v},splitLine:{show:true,lineStyle:{color:'#EDF0EB'}}}),
-    yAxis:Object.assign({},AXV,{type:'value',min:0.82,max:1,splitNumber:3,axisLabel:{color:'#798581',fontSize:10,formatter:v=>Math.round(v*100)+'%'},splitLine:{show:true,lineStyle:{color:'#EDF0EB'}}}),
-    series:[{
-      type:'scatter',data:pts,
-      symbolSize:v=>Math.min(46,Math.max(9,Math.sqrt(v[2])*4.6)),
-      itemStyle:{borderColor:'#fff',borderWidth:1},
-      label:{show:false},
-      emphasis:{label:{show:true,position:'top',formatter:p=>p.data.name,color:'#14201D',fontSize:11},itemStyle:{opacity:1}}
-    }]
-  },true);
-}
-
-/* ============ 17. 漏斗 ============ */
-function drawFunnel(cur,prev){
-  const c=CHARTS.chartFunnel;if(!c)return;
-  const stages=['推荐简历','有效简历','面试','Offer','入职'];
-  const vals=[cur.refer,cur.valid,cur.interview,cur.offer,cur.hires];
-  const prevVals=prev?[prev.refer,prev.valid,prev.interview,prev.offer,prev.hires]:null;
-  const ramp=['#0E5A4E','#2C7265','#3E8375','#5E9B8C','#7FB2A4'];
-  const ind=[];
-  stages.forEach((n,i)=>{
-    if(i===0)return;
-    const r=vals[i-1]?vals[i]/vals[i-1]:null;
-    ind.push(`${n}转化 ${r==null?'—':P(r)}`);
-  });
-  document.getElementById('funnelNote').textContent='本期各环节转化率：'+ind.join('　·　');
-  const mk=(name,vals,left,cols)=>({
-    name,type:'funnel',left,width:'43%',top:6,bottom:6,sort:'descending',gap:2,minSize:'12%',
-    label:{position:'inside',color:'#fff',fontSize:10.5,formatter:p=>NUM(p.value)},
-    itemStyle:{borderColor:'#fff',borderWidth:1},
-    data:stages.map((s,i)=>({name:s,value:Math.round(vals[i]||0),itemStyle:{color:cols[i]}})),
-    emphasis:{label:{fontSize:12}}
-  });
-  c.setOption({
-    tooltip:tipItem(p=>`${p.marker}${p.seriesName} · ${p.name}<br/>人数：<b>${NUM(p.value)}</b>`),
-    series:[
-      mk('本期',vals,'2%',ramp),
-      prevVals?mk('对比期',prevVals,'55%',['#8C9C97','#98A7A2','#A5B2AD','#B3BEB9','#C1CAC6']):null
-    ].filter(Boolean)
-  },true);
-}
-/* ============ 18. 明细表 ============ */
 const DIMS={
   month:{label:'入职月份',items:()=>MONTHS.filter(m=>m.idx>=S.start&&m.idx<=S.end).map(m=>({key:m.idx,name:m.key,pred:r=>r.mi===m.idx}))},
   level:{label:'职级',items:()=>LEVELS.map((l,i)=>({key:i,name:l.name,pred:r=>r.li===i}))},
@@ -1239,15 +603,15 @@ function drawTable(cmpOk,cr){
   rows.sort((x,y)=>{
     const k=SORT.key;
     let vx=x[k],vy=y[k];
-    if(k==='name')return (x.name>y.name?1:-1)*SORT.dir*-1;
+    if(k==='name')return (x.name>y.name?1:-1)*SORT.dir;
     vx=vx==null?-Infinity:vx;vy=vy==null?-Infinity:vy;
     if(vx===vy)return 0;
-    return (vx-vy)*SORT.dir*-1;
+    return (vx-vy)*SORT.dir;
   });
   LAST_ROWS=rows;
 
   t.querySelector('tbody').innerHTML=rows.length?rows.map(r=>`<tr>
-    <td title="${r.name}">${r.name}</td>
+    <td title="${safe(r.name)}">${safe(r.name)}</td>
     <td>${W(r.cost)}</td>
     <td>${NUM(r.hires)}</td>
     <td>${W(r.unit)}</td>
@@ -1272,7 +636,7 @@ function exportCSV(){
   if(!LAST_ROWS.length){alert('当前视图无可导出的数据');return;}
   const head=['维度','费用(万元)','入职(人)','单位成本(万元/人)','到岗周期(天)','留存率','ROI倍数','对比期费用(万元)','费用变化'];
   const lines=[head.join(',')].concat(LAST_ROWS.map(r=>[
-    '"'+r.name.replace(/"/g,'""')+'"',
+    '"'+r.name.replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',
     r.cost.toFixed(1),r.hires, r.unit==null?'':r.unit.toFixed(2),
     r.cyc==null?'':Math.round(r.cyc), r.ret==null?'':(r.ret*100).toFixed(1)+'%',
     r.roi==null?'':r.roi.toFixed(2), r.costPrev==null?'':r.costPrev.toFixed(1),
@@ -1286,64 +650,6 @@ function exportCSV(){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
-/* ============ 20. 主渲染 ============ */
-function render(){
-  const curAll=derive(agg(S.start,S.end));
-  const curH=derive(agg(S.start,S.end,r=>r.ch==='hunter'));
-  const cr=cmpRange();
-  const cmpOk=validRange(cr[0],cr[1]);
-  const prevAll=cmpOk?derive(agg(cr[0],cr[1])):null;
-  const prevH=cmpOk?derive(agg(cr[0],cr[1],r=>r.ch==='hunter')):null;
-
-  document.getElementById('phCost').textContent=`${MONTHS[S.start].key} ~ ${MONTHS[S.end].key}　合计 ${W(curH.cost)} 万元`;
-  document.getElementById('phHire').textContent=`本期 ${NUM(curH.hires)} 人${prevH?'　·　对比期 '+NUM(prevH.hires)+' 人':''}`;
-  document.getElementById('cmpHint').textContent=cmpOk
-    ? `对比期 ${MONTHS[cr[0]].key} ~ ${MONTHS[cr[1]].key}（${S.cmp==='yoy'?'同比':(S.cmp==='mom'?'环比':'自定义')}）`
-    : '对比期超出数据范围（数据自 2024-01 起）';
-
-  // 时间序列
-  const bs=buckets(S.start,S.end);
-  lastBuckets=bs;
-  const labels=bs.map(b=>b.label);
-  const curS=bs.map(b=>derive(agg(b.from,b.to,r=>r.ch==='hunter')));
-  let prevS=null;
-  if(cmpOk){
-    const cb=buckets(Math.max(0,cr[0]),Math.min(MONTHS.length-1,cr[1]));
-    prevS=bs.map((_,i)=>{
-      const b=cb[i];
-      return b?derive(agg(b.from,b.to,r=>r.ch==='hunter')):null;
-    });
-  }
-
-  const costCur=curS.map(a=>roundNum(a.cost));
-  const costPrev=prevS?prevS.map(a=>a?roundNum(a.cost):null):null;
-  const hireCur=curS.map(a=>Math.round(a.hires));
-  const hirePrev=prevS?prevS.map(a=>a?Math.round(a.hires):null):null;
-  const retCur=curS.map(a=>a.ret==null?null:Math.round(a.ret*1000)/1000);
-  const retPrev=prevS?prevS.map(a=>a&&a.ret!=null?Math.round(a.ret*1000)/1000:null):null;
-
-  drawKPI(curH,prevH,curAll,prevAll,{cost:costCur,hires:hireCur,ret:retCur});
-  drawTrend(labels,costCur,costPrev,'line','chartCost',v=>v==null?'—':W(v)+' 万');
-  drawTrend(labels,hireCur,hirePrev,'bar','chartHire',v=>v==null?'—':NUM(v)+' 人');
-  const gradeSet={};
-  GRADES.forEach(g=>{gradeSet[g]=derive(agg(S.start,S.end,r=>r.ch==='hunter'&&r.sup>=0&&SUPPLIERS[r.sup]&&SUPPLIERS[r.sup].grade===g));});
-  let gradePrev=null;
-  if(cmpOk){gradePrev={};GRADES.forEach(g=>{gradePrev[g]=derive(agg(cr[0],cr[1],r=>r.ch==='hunter'&&r.sup>=0&&SUPPLIERS[r.sup]&&SUPPLIERS[r.sup].grade===g));});}
-  drawGrade(gradeSet,gradePrev);
-  drawMix(curH);
-  drawRetTrend(labels,retCur,retPrev);
-  drawRank(curH.bySup);
-  drawBubble(curH.bySup);
-  drawFunnel(curH,prevH);
-  drawTable(cmpOk,cr);
-  if(S.activeSupplier!=null)drawSupplierDetail();
-
-  // 时间粒度变化时图例/说明
-  document.getElementById('phBubble').textContent=`气泡大小 = 入职人数　·　${MONTHS[S.start].key} ~ ${MONTHS[S.end].key}`;
-}
-
-
-/* ============ 20.5 录入 / 数据源 交互 ============ */
 function openOv(id){
   const el=document.getElementById(id);
   el.classList.add('show');el.setAttribute('aria-hidden','false');
@@ -1356,7 +662,7 @@ function closeOv(id){
 }
 function fillEntryForm(){
   const mSel=document.getElementById('fMonth');
-  const cur=MONTHS[MONTHS.length-1].key;
+  const cur=MONTHS[S.end].key;
   mSel.innerHTML=MONTHS.slice().reverse().map(m=>`<option value="${m.key}">${m.key}</option>`).join('');
   mSel.value=cur;
   document.getElementById('fLevel').innerHTML=LEVELS.map(l=>`<option value="${l.id}">${l.name}（基准 ${l.salary} 万）</option>`).join('');
@@ -1367,14 +673,14 @@ function syncSupSelect(){
   const sel=document.getElementById('fSup');
   const keepH=sel.value;
   const sups=SUPPLIERS.filter(s=>s.grade);
-  sel.innerHTML=sups.map(s=>`<option value="${s.id}">${s.name}（${s.grade} 级）</option>`).join('');
+  sel.innerHTML=sups.map(s=>`<option value="${s.id}">${safe(s.name)}（${s.grade} 级）</option>`).join('');
   if(keepH&&sups.some(s=>String(s.id)===keepH))sel.value=keepH;
 }
 function calcFee(){
   const sal=parseFloat(document.getElementById('fSalary').value||'0');
   const rate=document.getElementById('fRate').value;
   const feeEl=document.getElementById('fFee');
-  if(rate!=='custom'&&sal>0)feeEl.value=(sal*parseFloat(rate)).toFixed(2);
+  feeEl.readOnly=rate!=='custom';if(feeEl.readOnly)feeEl.value=sal>0?(sal*parseFloat(rate)).toFixed(2):'';
 }
 function readHireForm(){
   const month=document.getElementById('fMonth').value;
@@ -1386,7 +692,7 @@ function readHireForm(){
   const days=parseFloat(document.getElementById('fDays').value||'0');
   const lost=document.getElementById('fLost').checked;
   const note=document.getElementById('fNote').value.trim();
-  if(!month)return {err:'请选择入职月份'};
+  if(!(days>=0))return {err:"请填写有效的空岗天数"};if(!month)return {err:'请选择入职月份'};
   if(!(salary>0))return {err:'请填写固定税前年薪（万元）'};
   if(!(fee>=0)||document.getElementById('fFee').value==='')return {err:'请填写服务费（万元）'};
   if(channel==='hunter'&&!supplier)return {err:'猎头渠道需选择供应商，可先在「猎头供应商」页新增'};
@@ -1427,9 +733,9 @@ function renderRecList(){
   tb.innerHTML=rows.map(u=>{
     const sup=u.channel==='hunter'?(()=>{const i=SUPPLIERS.findIndex(s=>String(s.id)===String(u.supplier));return i>=0?SUPPLIERS[i].name:'—';})():'—';
     const lv=LEVELS.find(l=>l.id===u.level);
-    return `<tr><td class="num">${u.month}</td><td>${lv?lv.name:u.level}</td>
-      <td title="${sup}">${sup}</td><td class="num">${(+u.fee).toFixed(2)} 万</td><td>${u.lost?'是':'否'}</td>
-      <td><button class="del" data-rid="${u.id}">删除</button></td></tr>`;
+    return `<tr><td class="num">${safe(u.month)}</td><td>${safe(lv?lv.name:u.level)}</td>
+      <td title="${safe(sup)}">${safe(sup)}</td><td class="num">${(+u.fee).toFixed(2)} 万</td><td>${u.lost?'是':'否'}</td>
+      <td><button class="del" data-rid="${safe(u.id)}">删除</button></td></tr>`;
   }).join('');
 }
 function renderSupList(){
@@ -1440,9 +746,9 @@ function renderSupList(){
   const rows=SUPPLIERS.filter(s=>s.grade);
   tb.innerHTML=rows.map(sd=>{
     const i=SUPPLIERS.indexOf(sd);
-    return `<tr><td class="num">${sd.manual?'新增':('#'+(i+1))}</td><td title="${sd.name}">${sd.name}</td><td>${sd.grade}</td>
+    return `<tr><td class="num">${sd.manual?'新增':('#'+(i+1))}</td><td title="${safe(sd.name)}">${safe(sd.name)}</td><td>${sd.grade}</td>
       <td class="num">${(counts[i]||0)} 人</td>
-      <td>${sd.manual?`<button class="del" data-sid="${sd.id}">删除</button>`:''}</td></tr>`;
+      <td>${sd.manual?`<button class="del" data-sid="${safe(sd.id)}">删除</button>`:''}</td></tr>`;
   }).join('');
 }
 async function delRec(id){
@@ -1474,7 +780,7 @@ async function saveSup(){
 }
 async function delSup(id){
   const sd=SUPPLIERS.find(s=>String(s.id)===String(id));
-  if(!sd)return;
+  if(!sd)return;if(USER_RECS.some(u=>String(u.supplier)===String(id)))return toast("该供应商已有入职记录，无法删除","warn");
   try{
     if(CLOUD.connected&&sd.dbId!=null){await dbDeleteSup(sd.dbId);await dbPull();}
     else{
@@ -1500,10 +806,10 @@ async function connectCloud(){
   cloudMsg('连接中…');
   try{
     await dbConnect(url,key);
-    persistLocal();
+    localStorage.setItem(K.cfg,JSON.stringify({url:CLOUD.url,key:CLOUD.key}));
     S.demo=false;document.querySelectorAll('#dataScope button').forEach(b=>b.classList.toggle('on',b.dataset.v==='real'));
     await dbPull();
-    rebuildRecs();render();updateStamp();updateScopeHint();
+    rebuildRecs();render();updateStamp();
     cloudMsg('已连接，当前读取线上数据；之后的录入会直接写入数据库','ok');
     dbWatch(async()=>{try{await dbPull();render();renderRecList();renderSupList();toast('检测到数据库更新');}catch(e){}});
     toast('Supabase 已连接');
@@ -1514,9 +820,9 @@ async function disconnectCloud(){
   CLOUD.client=null;CLOUD.connected=false;CLOUD.chan=null;
   CLOUD.url='';CLOUD.key='';
   S.demo=true;
-  resetSuppliers();
+  localStorage.removeItem(K.cfg); USER_SUPS=[]; resetSuppliers();
   loadLocal();
-  render();updateStamp();updateScopeHint();renderRecList();renderSupList();
+  render();updateStamp();renderRecList();renderSupList();
   document.getElementById('cfgUrl').value='';document.getElementById('cfgKey').value='';
   cloudMsg('已断开，回到本机存储模式');
 }
@@ -1599,85 +905,202 @@ function initEntryUI(){
   }));
   document.getElementById('fSalary').addEventListener('input',calcFee);
   document.getElementById('fRate').addEventListener('change',()=>{
-    const fe=document.getElementById('fFee');fe.disabled=document.getElementById('fRate').value==='custom'&&false;
+
     calcFee();
   });
   document.getElementById('btnSaveHire').addEventListener('click',saveHire);
   document.getElementById('btnSaveSup').addEventListener('click',saveSup);
   document.querySelector('#recList tbody').addEventListener('click',e=>{
-    const b=e.target.closest('.del');if(b)delRec(b.dataset.rid);
+    const b=e.target.closest('.del');if(b&&confirm("确认删除此入职记录？"))delRec(b.dataset.rid);
   });
   document.querySelector('#supList tbody').addEventListener('click',e=>{
-    const b=e.target.closest('.del');if(b)delSup(b.dataset.sid);
+    const b=e.target.closest('.del');if(b&&confirm("确认删除此供应商？"))delSup(b.dataset.sid);
   });
   document.getElementById('btnConnect').addEventListener('click',connectCloud);
   document.getElementById('btnSyncNow').addEventListener('click',syncNow);
   document.getElementById('btnDisconnect').addEventListener('click',disconnectCloud);
   document.getElementById('btnSql').addEventListener('click',downloadSql);
 }
-
-/* ============ 21. 启动 ============ */
-loadLocal();
-buildControls();
-initEntryUI();
-syncChipState();
-updateScopeHint();
-updateStamp();
-initCharts();
-if(window.echarts){
-  render();
-}else{
-  document.addEventListener('DOMContentLoaded',()=>{initCharts();render();autoConnect();});
-  render();
-}
 async function autoConnect(){
   if(!CLOUD.url||!CLOUD.key)return;
   try{
     await dbConnect(CLOUD.url,CLOUD.key);
-    S.demo=false;rebuildRecs();await dbPull();render();updateScopeHint();
+    S.demo=false;rebuildRecs();await dbPull();render();
     dbWatch(async()=>{try{await dbPull();render();toast('已同步最新数据');}catch(e){}});
     toast('已连接 Supabase，数据实时同步');
   }catch(e){toast('自动连接失败：'+e.message,'warn');}
 }
 
+
+const el=id=>document.getElementById(id), html=(id,s)=>el(id).innerHTML=s;
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const icons={
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ building:'M2 21h20M4 21V4l11-2v19M15 9h5v12M8 8h3M8 12h3M8 16h3',
+ table:'M3 4h18v16H3zM3 9h18M3 14h18M9 9v11',
+ db:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
+ plus:'M12 4v16M4 12h16',filter:'M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',info:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 11v5M12 7v.5',
+ cal:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',down:'m7 10 5 5 5-5',
+ cost:'M3 7h17v13H3zM3 7V5l14-3v5M21 11h-6v5h6z',
+ hires:'M5 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 20c0-8 14-8 14 0M16 4q7 4 0 8m2 3q4 1 4 5',
+ roi:'M3 18 10 11l4 4 7-9M14 6h7v7',ret:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 5-6',
+ ai:'M10 3Q10 12 2 13q8 1 8 9 1-8 9-9Q11 12 10 3zM19 2v6m-3-3h6'
+};
+function icon(k){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`}
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+const colors=['#395df6','#13b79d','#8b65ef','#ff9a42'];
+const metrics={cost:['猎头费用','万元'],hires:['入职人数','人'],roi:['投入产出比 ROI','倍'],ret:['保期留存率','%'],unit:['单入职成本','万元/人'],cyc:['平均到岗周期','天']};
+const fmt=(n,d=1)=>n==null?'—':n.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const value=(k,v)=>k==='ret'?P(v):fmt(v,k==='hires'?0:k==='roi'?2:1);
+const hunter=r=>r.ch==='hunter',month=i=>MONTHS[i].key,rangeText=(a,b)=>month(a)+' 至 '+month(b);
+let page=0,cur,prev,series,prior,bs,pb,rows;
+function group(id,names,cb){
+ const buttons=document.querySelectorAll(id+' button');
+ buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.classList.toggle('on',x===b));cb(names[i])})
+}
+group('nav',[0,1,2],go);
+group('#gran',['month','quarter','year'],v=>{S.gran=v;render()});
+group('#dims',['supplier','level','grade','month'],v=>{S.dim=v;render()});
+function go(i){page=i;document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));render();window.scrollTo(0,0)}
+html('metric',Object.entries(metrics).map(([k,m])=>`<option value="${k}">${m[0]}</option>`).join(''));
+el('metric').onchange=trend;el('mix').onchange=mix;el('rankBy').onchange=ranking;el('stage').onchange=funnel;
+el('cmp').onchange=e=>{if(e.target.value==='custom'){e.target.value=S.cmp;filters(false,true)}else{S.cmp=e.target.value;render()}};
+el('scope').onclick=()=>filters();
+el('export').onclick=()=>{if(page!==2)S.dim='supplier';drawTable(!!prev,cmpRange());exportCSV();if(page!==2)S.dim=['supplier','level','grade','month'][[...el('dims').children].findIndex(b=>b.classList.contains('on'))]};
+const box=el('box');
+function modal(title,body){box.innerHTML=`<div class="between"><h2>${title}</h2><button aria-label="关闭" onclick="box.close()">×</button></div>`+body;box.showModal()}
+function filters(dates=false,custom=false){
+ const sel=(id,v)=>`<select aria-label="${id.includes('Start')?'开始月份':'结束月份'}" id="${id}">${MONTHS.map(m=>`<option value="${m.idx}" ${m.idx===v?'selected':''}>${m.key}</option>`).join('')}</select>`;
+ const choices=(arr,set,n)=>arr.map((a,i)=>`<label><input type="checkbox" name="${n}" value="${i}" ${set.has(n==='lv'?i:a)?'checked':''}>${a}</label>`).join('');
+ modal(dates?'分析周期':'筛选条件',`<h3>统计月份</h3><div class="row">${sel('aStart',S.start)} 至 ${sel('aEnd',S.end)}</div>
+ <h3>对比方式</h3><select id="compare" onchange="el('custom').hidden=this.value!=='custom'">${el('cmp').innerHTML}</select>
+ <div class="row" style="margin-top:10px" id="custom">${sel('pStart',S.cmpStart)} 至 ${sel('pEnd',S.cmpEnd)}</div>
+ <h3>数据范围</h3><select id="source">${CLOUD.connected?'<option value="real">线上数据</option>':'<option value="demo">示例 + 录入</option><option value="real">仅录入数据</option>'}</select>
+ <h3>职级</h3>${choices(LEVELS.map(l=>l.name),S.levels,'lv')}<h3>猎头等级</h3>${choices(GRADES,S.grades,'gr')}
+ <div class="between foot"><button id="reset">恢复默认</button><button class="primary" id="apply">应用筛选</button></div>`);
+ el('source').value=S.demo?'demo':'real';el('compare').value=custom?'custom':S.cmp;el('compare').onchange();
+ el('apply').onclick=()=>{
+ const pick=n=>[...box.querySelectorAll('input[name='+n+']:checked')].map(x=>+x.value);
+ if(!pick('lv').length||!pick('gr').length)return alert('请至少选择一个职级和一个猎头等级');
+ const range=n=>[+el(n+'Start').value,+el(n+'End').value].sort((a,b)=>a-b);
+ [S.start,S.end]=range('a');[S.cmpStart,S.cmpEnd]=range('p');S.cmp=el('compare').value;S.demo=el('source').value==='demo';S.levels=new Set(pick('lv'));S.grades=new Set(pick('gr').map(i=>GRADES[i]));box.close();rebuildRecs();render()};
+ el('reset').onclick=()=>{Object.assign(S,{start:22,end:33,cmp:'yoy',cmpStart:10,cmpEnd:21,levels:new Set([0,1,2,3]),grades:new Set(GRADES),demo:!CLOUD.connected});box.close();rebuildRecs();render()};
+}
+function help(){modal('指标口径','<p>仅统计海底捞（中国）的猎头渠道。示例数据由固定种子生成，选择「仅录入数据」可排除示例。</p><p>服务费按固定税前年薪的 20% 或 22% 计算，也可手动填写。单入职成本为总费用除以入职人数。</p><p>ROI = 估算空岗成本 ÷ 猎头费用。空岗成本按空岗天数 × 年薪 ÷ 365 × 1.35 估算。</p><p>保期留存率按入职后 6 个月内的流失人数计算。手动录入的每名入职人选在漏斗各环节各计一次。</p><p>同比向前推一年，环比按所选粒度向前推一期。自定义对比按时间顺序对齐。卡片显示相对变化率。</p>')}
+function line(v,w,h,lo,hi,x0=0,y0=0){
+ const dx=w/Math.max(1,v.length-1);
+ const points=v.map((n,i)=>n==null?null:[x0+(v.length===1?w/2:i*dx),y0+h-(n-lo)/(hi-lo||1)*h]);
+ let path='',area='',start;
+ points.forEach((p,i)=>{if(!p)return;let q=points[i-1];
+ if(!q)start=p[0];
+ let step=q?`C${q[0]+dx*.42},${q[1]} ${p[0]-dx*.42},${p[1]} ${p}`:'M'+p;
+ area+=step;path+=step;if(!points[i+1])area+=`V${y0+h}H${start}Z`});
+ return {path,area,points}
+}
+function fill(l,id,c){return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".23"/><stop offset="100%" stop-color="${c}" stop-opacity=".01"/></linearGradient></defs><path d="${l.area}" fill="url(#${id})"/><path d="${l.path}" fill="none" stroke="${c}" stroke-width="${id==='mainFill'?3:2}" vector-effect="non-scaling-stroke"/>`}
+function cards(){
+ html('kpis',['cost','hires','roi','ret'].map((k,i)=>{
+ const n=cur[k],d=delta(n,prev?.[k]),v=series.map(a=>a[k]),ok=v.filter(x=>x!=null),l=line(v,110,36,Math.min(...ok),Math.max(...ok),1,4);
+ return `<article style="--c:${colors[i]}"><div class="row"><i>${icon(k)}</i>${metrics[k][0]}</div><div class="numval">${value(k,n)}<small>${k==='ret'||n==null?'':metrics[k][1]}</small></div><small>${el('cmp').selectedOptions[0].text}</small><b class="${d==null||!d?'muted':(k==='cost'?d<0:d>0)?'pos':'neg'}">${d==null?'—':(d>0?'↑ ':d<0?'↓ ':'')+P(Math.abs(d))}</b>
+ <div class="spark"><svg viewBox="0 0 112 44" preserveAspectRatio="none">${fill(l,'s'+i,colors[i])}</svg></div></article>`
+ }).join(''))
+}
+
+
+function trend(){
+ el('plot').onpointermove=el('plot').onpointerleave=null;const k=el('metric').value,u=metrics[k][1],v=series.map(a=>a[k]),p=bs.map((_,i)=>prior[i]?.[k]??null);
+ html('legend',`<span>本期</span>${prev?'<span>对比期</span>':'<small>无可用对比期</small>'}<small style="margin-left:auto">单位：${u}</small>`);
+ if(!cur.hires&&!prev?.hires)return html('plot','<div class="empty">当前筛选下暂无记录</div>');
+ const w=el('plot').clientWidth,h=el('plot').clientHeight,x=46,y=20,b=h-32,right=w-17;
+ const max=Math.max(...v,...p,.01),base=10**Math.floor(Math.log10(max/4)),step=Math.ceil(max/4/base)*base;
+ const lo=k==='ret'?Math.max(0,Math.floor(Math.min(...v.concat(p).filter(a=>a!=null))*10-1)/10):0,hi=k==='ret'?1:4*step;
+ const make=a=>line(a,right-x,b-y,lo,hi,x,y),l=make(v),old=make(p);
+ let svg='';
+ for(let i=0;i<=4;i++){
+ let yy=y+(b-y)*i/4,n=hi-(hi-lo)*i/4;
+ svg+=`<path d="M${x} ${yy}H${right}" stroke="#e3e8f1" stroke-dasharray="4 4"/><text x="${x-10}" y="${yy+4}" text-anchor="end">${k==='ret'?+(n*100).toFixed(1)+'%':+n.toFixed(3)}</text>`}
+ svg+=fill(l,'mainFill',colors[0])+`<path d="${old.path}" stroke="#aab7d0" stroke-dasharray="6 6" fill="none" stroke-width="2.2"/>`;
+ const dx=(right-x)/Math.max(1,v.length-1);
+ bs.forEach((m,i)=>{
+ let xx=v.length===1?(x+right)/2:x+dx*i;
+ if(i%Math.max(1,Math.ceil(42/dx))===0)svg+=`<text x="${xx}" y="${h-7}" text-anchor="middle">${S.gran==='month'?MONTHS[m.from].m+'月':m.label}</text>`;
+ if(l.points[i]&&v.length<20)svg+=`<circle cx="${xx}" cy="${l.points[i][1]}" r="3.6" stroke="${colors[0]}" stroke-width="2.2" fill="white"/>`;
+ if(old.points[i]&&v.length===1)svg+=`<circle cx="${xx}" cy="${old.points[i][1]}" r="4" fill="#abb8d2"/>`
+ });
+ html('plot',`<svg role="img" aria-label="${metrics[k][0]}趋势">${svg}<path id="cursor" stroke="#8095dc" stroke-dasharray="3 3"/></svg><div class="tip" hidden id="tip"></div>`);
+ const plot=el('plot'),tip=el('tip');
+ plot.onpointermove=e=>{
+ const i=Math.min(v.length-1,Math.max(0,Math.round((e.clientX-plot.getBoundingClientRect().left-x)/dx))),xx=v.length===1?(x+right)/2:x+i*dx;
+ el('cursor').setAttribute('d',`M${xx} ${y}V${b}`);
+ tip.hidden=false;tip.innerHTML=bs[i].label+'　'+value(k,v[i])+(pb[i]?'<br>'+pb[i].label+'　'+value(k,p[i]):'');tip.style.top='12px';tip.style.left=Math.max(0,xx>w/2?xx-tip.offsetWidth-10:xx+10)+'px'};
+ plot.onpointerleave=()=>{tip.hidden=true;el('cursor').removeAttribute('d')}
+}
+function mix(){
+ const grade=el('mix').selectedIndex,items=(grade?GRADES:LEVELS).map((o,i)=>({name:grade?o+' 级':o.name,cost:grade?gradeData(o).cost:cur.byLv[i]?.cost||0}));
+ let offset=0;
+ const arcs=items.map(({name,cost},i)=>{
+ let n=cur.cost?cost/cur.cost*100:0,gap=Math.min(n*.15,.65);
+ const s=`<circle transform="rotate(-90 50 50)" cx="50" cy="50" r="40" pathLength="100" stroke="${colors[i]}" stroke-width="15" fill="none" stroke-dasharray="${n-gap} 100" stroke-dashoffset="${-offset}"><title>${name} · ${fmt(cost)} 万元</title></circle>`;offset+=n;return s}).join('');
+ html('ringBox',`<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="#f1f4fb" stroke-width="14" fill="none"/>${arcs}</svg><div><small>总费用（万元）</small><strong>${fmt(cur.cost)}</strong></div></div><div class="key">${items.map(({name,cost},i)=>`<em class="dot" style="--c:${colors[i]}"></em>${name}<b>${fmt(cost)}</b><span>${cur.cost?P(cost/cur.cost):'—'}</span>`).join('')}</div>`)
+}
+function gradeData(g){return derive(agg(S.start,S.end,r=>hunter(r)&&SUPPLIERS[r.sup]?.grade===g))}
+function ranking(){
+ const k=el('rankBy').value,a=rows.filter(r=>r.hires>=2).sort((a,b)=>k==='unit'?a[k]-b[k]:(b[k]??-1)-(a[k]??-1));
+ html('ranks',a.length?`<table><thead><tr><th>供应商</th><th>等级</th><th>入职人数</th><th>单人成本 (万)</th><th>留存率</th><th>ROI</th></tr></thead><tbody>${a.slice(0,page?Infinity:5).map((r,i)=>`<tr><td><span class="rank">${i+1}</span><button class="flat supplier" onclick="detail(${r.id})">${safe(r.name.replace(/^H[0-9]+ /,''))}</button></td><td><span class="grade">${safe(r.grade)}</span></td><td>${r.hires}</td><td>${fmt(r.unit)}</td><td>${P(r.ret)}</td><td style="color:var(--blue)"><b>${fmt(r.roi,2)}</b></td></tr>`).join('')}</tbody></table>`:'<div class="empty">暂无符合条件的供应商</div>')
+}
+function detail(i){
+ const r=rows.find(x=>x.id===i),priorData=prev?.bySup[i]?derive({...prev.bySup[i]}):null;
+ modal(safe(r.name),`<p>${safe(r.grade)} 级 · ${rangeText(S.start,S.end)}</p>${Object.entries(metrics).map(([k,[title,u]])=>`<p class="between">${title}<b>${value(k,r[k])} ${k==='ret'?'':u} <small>对比期 ${value(k,priorData?.[k])}</small></b></p>`).join('')}<h3>入职职级分布</h3>${LEVELS.map((o,j)=>`<p class="between">${o.name}<b>${agg(S.start,S.end,r=>hunter(r)&&r.sup===i&&r.li===j).hires} 人</b></p>`).join('')}<h3>分期费用与入职</h3><table><thead><tr><th>周期</th><th>费用（万元）</th><th>入职人数</th></tr></thead><tbody>${buckets(S.start,S.end).map(b=>{const a=agg(b.from,b.to,x=>hunter(x)&&x.sup===i);return `<tr><td>${b.label}</td><td>${fmt(a.cost)}</td><td>${a.hires}</td></tr>`}).join('')}</tbody></table>`)
+}
+function funnel(){
+ const r=el('stage').selectedIndex?prev:cur;
+ if(!r?.refer)return html('flow','<div class="empty">该周期暂无推荐数据</div>');
+ html('flow',Object.entries({refer:'推荐',valid:'有效',interview:'面试',offer:'Offer',hires:'入职'}).map(([k,title],i)=>`<div class="barrow">${title}<div class="track"><div style="width:${100*r[k]/r.refer}%;opacity:${1-i*.13}"></div></div><b>${NUM(r[k])}</b></div>`).join('')+`<div class="summary between">推荐至入职 <b>${P(r.hires/r.refer)}</b> Offer 至入职 <b>${P(r.offerRate)}</b></div>`)
+}
+function partners(){
+ html('grades',`<table><thead><tr><th>等级</th><th>入职人数</th><th>费用 (万)</th><th>单人成本 (万)</th><th>到岗周期</th><th>保期留存</th><th>ROI</th></tr></thead><tbody>${GRADES.map(g=>{let a=gradeData(g),old=prev?derive(agg(...cmpRange(),r=>hunter(r)&&SUPPLIERS[r.sup]?.grade===g)):null;const cmp=k=>old?.hires?'<br><small>对比期 '+value(k,old[k])+'</small>':'';return `<tr><td>${g} 级</td><td>${a.hires}</td><td>${fmt(a.cost)}</td><td>${fmt(a.unit)}${cmp("unit")}</td><td>${D(a.cyc)}${cmp("cyc")}</td><td>${P(a.ret)}${cmp("ret")}</td><td>${fmt(a.roi,2)}</td></tr>`}).join('')}</tbody></table>`);
+ if(!rows.length)return html('scatter','<div class="empty">暂无供应商数据</div>');const w=el('scatter').clientWidth,max=Math.max(...rows.map(r=>r.cost),1),min=Math.max(0,Math.min(...rows.map(r=>r.ret),1)-.06);
+ html('scatter',`<svg width="100%" height="285">${[0,1,2,3,4].map(i=>`<path d="M50 ${30+i*52}H${w-30}" stroke="#e3e8f1"/><text y="${34+i*52}">${P(1-i*(1-min)/4)}</text><text x="${50+(w-90)*i/4}" y="275" text-anchor="middle">${fmt(i*max/4,0)}万</text>`).join('')}${rows.map(r=>`<circle cx="${50+(w-90)*r.cost/max}" cy="${30+(1-r.ret)*208/(1-min)}" r="${Math.min(24,5+Math.sqrt(r.hires))}" fill="${colors[GRADES.indexOf(r.grade)]}" fill-opacity=".75" stroke="white" style="cursor:pointer" onclick="detail(${r.id})"><title>${safe(r.name)} · ${fmt(r.cost)} 万 · ${P(r.ret)}</title></circle>`).join('')}</svg>`)
+}
+function render(){
+ ['overview','partners','details'].forEach((id,i)=>el(id).hidden=i!==page);
+ el('lower').hidden=page===2;el('ranking').classList.toggle('wide',page===1);el('more').hidden=el('funnel').hidden=page!==0;
+ document.querySelector('h1').textContent=['猎头渠道 ROI 看板','供应商分析','数据明细'][page];
+ html('range',icon('cal')+rangeText(S.start,S.end)+icon('down'));el('cmp').value=S.cmp;
+ el('filter').lastChild.textContent=S.levels.size+S.grades.size<8?'已筛选':'筛选';
+ html('scope',CLOUD.connected?'线上数据':S.demo?USER_RECS.length?'示例 + 录入':'示例数据':'仅录入');
+ const cr=cmpRange(),ok=validRange(...cr);
+ cur=derive(agg(S.start,S.end,hunter));prev=ok?derive(agg(...cr,hunter)):null;
+ el('dataStamp').textContent=(CLOUD.connected?'云端同步':'本地存储')+' · '+(ok?'对比期 '+rangeText(...cr):'对比期超出数据范围');
+ if(page===2)return drawTable(ok,cr);
+ rows=Object.entries(cur.bySup).map(([id,r])=>({...derive({...r}),id:+id,name:SUPPLIERS[id].name,grade:SUPPLIERS[id].grade}));
+ ranking();if(page===1)return partners();
+ bs=buckets(S.start,S.end);pb=ok?buckets(...cr):[];
+ series=seriesBuckets(bs,hunter).vals;prior=seriesBuckets(pb,hunter).vals;
+ cards();trend();mix();funnel()
+}
+
+function extendMonths(key){
+ if(!/^20[2-9][0-9]-(0[1-9]|1[0-2])$/.test(key))return;
+ while(MONTHS.at(-1).key<key){
+ const idx=MONTHS.length,y=2024+Math.floor(idx/12),m=idx%12+1;
+ MONTHS.push({idx,y,m,key:y+'-'+String(m).padStart(2,'0')})
+ }
+}
+const today=new Date();
+extendMonths(today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0'));
+loadLocal();initEntryUI();render();autoConnect();
+new ResizeObserver(()=>{if(!page)trend();if(page===1)partners()}).observe(document.querySelector('main'));
+
 </script>
-<!-- AI 智能导入中心：将本文件内容插入原 index.html 的 </body> 前 -->
-<style>
-#hh-ai-launch{font-size:12px;color:#fff;background:var(--teal);border:1px solid var(--teal);padding:6px 13px;cursor:pointer;white-space:nowrap}
-#hh-ai-launch:hover{background:#0a463c}
-#hh-ai-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(18,40,34,.48);padding:20px;overflow:auto}
-#hh-ai-overlay.show{display:flex;align-items:flex-start;justify-content:center}
-#hh-ai-modal{width:min(1120px,100%);background:var(--paper);border:1px solid var(--rule2);box-shadow:0 18px 50px rgba(14,58,46,.2);margin:18px auto;color:var(--ink)}
-#hh-ai-modal .ai-head{display:flex;justify-content:space-between;align-items:center;padding:17px 22px;border-bottom:1px solid var(--rule)}
-#hh-ai-modal .ai-head h2{font:700 18px var(--serif);margin:0}
-#hh-ai-modal .ai-body{padding:20px 22px}
-#hh-ai-modal .ai-drop{border:1px dashed var(--rule2);background:#fff;padding:25px;text-align:center;margin:12px 0}
-#hh-ai-modal input[type=file]{max-width:100%;margin:12px auto;display:block}
-#hh-ai-modal .ai-btn{border:1px solid var(--teal);background:var(--teal);color:#fff;padding:8px 15px;cursor:pointer;font:inherit}
-#hh-ai-modal .ai-btn.secondary{background:#fff;color:var(--teal)}
-#hh-ai-modal .ai-btn:disabled{opacity:.5;cursor:wait}
-#hh-ai-status{background:var(--teal-soft);padding:12px 14px;margin:14px 0;font-size:12px;white-space:pre-wrap}
-#hh-ai-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
-#hh-ai-kpis>div{background:#fff;border:1px solid var(--rule);padding:12px}
-#hh-ai-kpis b{display:block;font-size:21px;color:var(--teal)}
-#hh-ai-kpis span{font-size:11px;color:var(--ink3)}
-#hh-ai-table-wrap{overflow:auto;max-height:440px;background:#fff;border:1px solid var(--rule)}
-#hh-ai-table{border-collapse:collapse;width:100%;min-width:1050px;font-size:12px}
-#hh-ai-table th,#hh-ai-table td{border-bottom:1px solid var(--rule);padding:8px;text-align:left;vertical-align:top;white-space:normal;word-break:break-word}
-#hh-ai-table th{background:#EDF1EC;position:sticky;top:0;z-index:1}
-#hh-ai-table td small{color:var(--ink3)}
-#hh-ai-history{margin-top:18px;font-size:12px;color:var(--ink2)}
-#hh-ai-history table{min-width:0;width:100%;table-layout:auto}
-#hh-ai-history td,#hh-ai-history th{text-align:left;padding:7px;border-bottom:1px solid var(--rule)}
-@media(max-width:650px){#hh-ai-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#hh-ai-modal .ai-body{padding:14px}}
-</style>
 <div class="overlay" id="hh-ai-overlay" aria-hidden="true">
  <div id="hh-ai-modal" role="dialog" aria-label="AI 智能数据导入中心">
   <div class="ai-head"><div><h2>AI 智能数据导入中心</h2><div style="font-size:11px;color:var(--ink3);margin-top:4px">DeepSeek 自动识别 · 不完整数据也保留 · 历史批次可追溯</div></div><button class="mx" id="hh-ai-close">×</button></div>
   <div class="ai-body">
    <div class="ai-drop"><div style="font-weight:700">上传招聘、猎头费用或供应商文件</div><div style="font-size:11px;color:var(--ink3);margin-top:5px">Excel / CSV / Word / PDF / 图片 / JSON / ZIP，支持多文件混合上传</div><input id="hh-ai-files" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.json,.docx,.pdf,.png,.jpg,.jpeg,.webp,.zip"><div style="font-size:11px;color:var(--ink3)">单文件建议不超过 20MB；ZIP 会自动展开解析</div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ai-btn" id="hh-ai-start">开始 AI 自动解析</button><button class="ai-btn secondary" id="hh-ai-export">导出解析结果 CSV</button><button class="ai-btn secondary" id="hh-ai-refresh">刷新历史批次</button></div>
-   <div id="hh-ai-status">请选择文件。系统会自动识别文件类型并调用 DeepSeek。</div>
+   <div id="hh-ai-status">开始解析后，文件内容将通过已配置的 Supabase 函数发送给 DeepSeek。请先移除敏感信息。</div>
    <div id="hh-ai-kpis"><div><b id="hh-ai-files-n">0</b><span>处理文件</span></div><div><b id="hh-ai-records-n">0</b><span>识别记录</span></div><div><b id="hh-ai-pending-n">0</b><span>待补充记录</span></div><div><b id="hh-ai-failed-n">0</b><span>失败文件</span></div></div>
    <div id="hh-ai-table-wrap"><table id="hh-ai-table"><thead><tr><th>来源文件</th><th>类型</th><th>单据编号</th><th>候选人</th><th>供应商</th><th>日期/月份</th><th>职级</th><th>年薪</th><th>金额</th><th>付款阶段/状态</th><th>缺失字段</th></tr></thead><tbody><tr><td colspan="11" style="text-align:center;color:#798581;padding:24px">尚无解析结果</td></tr></tbody></table></div>
    <div id="hh-ai-history"><b>历史导入批次</b><div style="color:var(--ink3);margin-top:5px">连接 Supabase 后可查看已保存的批次记录。</div></div>
@@ -1691,8 +1114,8 @@ async function autoConnect(){
 const $=id=>document.getElementById(id);const results=[];let failures=0,processed=0;let batchId='';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=t=>$('hh-ai-status').textContent=t;
-function config(){const c=JSON.parse(localStorage.getItem('hhroi.cfg.v1')||'{}');if(!c.url||!c.key)throw Error('请先在原看板「数据源 / Supabase」中连接数据库');return c;}
-function addLauncher(){const wrap=document.querySelector('.stampwrap');if(wrap&&!$('hh-ai-launch')){const b=document.createElement('button');b.id='hh-ai-launch';b.textContent='AI 智能导入';wrap.insertBefore(b,wrap.firstChild);b.onclick=open;}}
+function config(){const c=JSON.parse(localStorage.getItem('hhroi.cfg.v1')||'{}');if(!c.url||!c.key)throw Error('请先在「数据源」中连接数据库');return c;}
+function addLauncher(){const wrap=document.querySelector('.stampwrap');if(wrap&&!$('hh-ai-launch')){const b=document.createElement('button');b.id='hh-ai-launch';b.innerHTML=icon('ai')+'AI 导入';wrap.insertBefore(b,wrap.firstChild);b.onclick=open;}}
 function open(){$('hh-ai-overlay').classList.add('show');$('hh-ai-overlay').setAttribute('aria-hidden','false');loadHistory().catch(()=>{});}
 function close(){$('hh-ai-overlay').classList.remove('show');$('hh-ai-overlay').setAttribute('aria-hidden','true');}
 $('hh-ai-close').onclick=close;$('hh-ai-overlay').addEventListener('click',e=>{if(e.target===$('hh-ai-overlay'))close();});
@@ -1719,5 +1142,5 @@ addLauncher();if(document.readyState==='loading')document.addEventListener('DOMC
 </script>
 
 </body>
+
 </html>
-<!-- （注：内容由AI生成） -->
